@@ -14,7 +14,7 @@ import java.net.URL;
 import java.util.Arrays;
 
 /**
- * XxlJob开发示例（Bean模式）
+ * XxlJob开发示例（Bean模式）11
  * <p>
  * 开发步骤：
  * 1、任务开发：在Spring Bean实例中，开发Job方法；
