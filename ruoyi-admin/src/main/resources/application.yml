@@ -138,6 +138,8 @@ sa-token:
   # token前缀
   token-prefix: "Bearer"
   # jwt秘钥
+  # 【安全提醒】此密钥过于简单，建议在生产环境中使用复杂的随机字符串
+  # 建议至少32位以上的随机字符串，并考虑使用环境变量或配置中心管理
   jwt-secret-key: abcdefghijklmnopqrstuvwxyz
 
 # security配置
@@ -153,7 +155,6 @@ security:
     # 公共路径
     - /favicon.ico
     - /error
-    - /**
     # swagger 文档配置
     - /*/api-docs
     - /*/api-docs/**
