@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <th:block th:include="common/include :: header('首页 - 山东诚通-关于我们')"/>
+    <script type="application/x-javascript">
+        addEventListener("load", function () {
+            setTimeout(hideURLbar, 0);
+        }, false);
+
+        function hideURLbar() {
+            window.scrollTo(0, 1);
+        }
+    </script>
+
+</head>
+
+<body>
+<!--顶部的菜单栏-->
+<div class="header_w3layouts_agile-main inner_banner">
+
+
+    <th:block th:replace="common/head :: public_header(activeUri='index')"/>
+</div>
+<!--//顶部菜单栏结束-->
+
+<!--/首页链接-->
+<div class="services-breadcrumb">
+    <div class="inner_breadcrumb">
+
+        <ul class="short">
+            <li>
+                <a th:href="@{index}">首页</a>
+                <span>|</span>
+            </li>
+            <li th:utext="${yourValue1 == '公司新闻' ? '公司新闻' : (yourValue1 == '行业动态' ? '行业动态' :  '')}"></li>
+
+        </ul>
+    </div>
+</div>
+<!--//结束-->
+
+
+<!--/内容部分开始-->
+<div class="banner_bottom" style="padding: 0 2.5em; text-align: center;">
+
+    <h4 class="header_w3layouts_agile" style="padding: 0.5em 0;text-align: center" th:utext="${tongyym1.getNewsHeadlines()}"></h4>
+    <br>
+    <br>
+
+    <p class="header_w3layouts_agile" style=" text-indent: 2em; text-align: left;" th:utext="${tongyym1.getDetailedInformation()}">
+    </p>
+</div>
+<br>
+<br>
+<br>
+<br>
+<!--内容部分结束-->
+<!--底部公司信息开始-->
+
+<th:block  th:replace="common/footer :: footer"/>
+
+<th:block  th:replace="common/include :: footer"/>
+
+
+<!--底部公司信息结束-->
+<!-- js -->
+<!--<script type="text/javascript" src="js/jquery-2.2.3.min.js"></script>-->
+<!-- //js -->
+<!-- password-script -->
+<script type="text/javascript">
+    // window.onload = function () {
+    //     document.getElementById("password1").onchange = validatePassword;
+    //     document.getElementById("password2").onchange = validatePassword;
+    // }
+    //
+    // function validatePassword() {
+    //     var pass2 = document.getElementById("password2").value;
+    //     var pass1 = document.getElementById("password1").value;
+    //     if (pass1 != pass2)
+    //         document.getElementById("password2").setCustomValidity("Passwords Don't Match");
+    //     else
+    //         document.getElementById("password2").setCustomValidity('');
+    //     //empty string means no validation error
+    // }
+</script>
+<!-- //password-script -->
+<!-- /js files -->
+<!--<link href='css/aos.css' rel='stylesheet prefetch' type="text/css" media="all"/>-->
+<!--<link href='css/aos-animation.css' rel='stylesheet prefetch' type="text/css" media="all"/>-->
+<!--<script src='js/aos.js'></script>-->
+<!--<script src="js/aosindex.js"></script>-->
+<!-- //js files -->
+<!--search-bar-->
+<!--<script src="js/main.js"></script>-->
+<!--//search-bar-->
+<!-- stats -->
+<!--<script src="js/jquery.waypoints.min.js"></script>-->
+<!--<script src="js/jquery.countup.js"></script>-->
+<script>
+    $('.counter').countUp();
+</script>
+<!-- //stats -->
+<!-- start-smoth-scrolling -->
+<!--<script type="text/javascript" src="js/move-top.js"></script>-->
+<!--<script type="text/javascript" src="js/easing.js"></script>-->
+<script type="text/javascript">
+    jQuery(document).ready(function ($) {
+        $(".scroll").click(function (event) {
+            event.preventDefault();
+            $('html,body').animate({
+                scrollTop: $(this.hash).offset().top
+            }, 900);
+        });
+    });
+</script>
+<!-- start-smoth-scrolling -->
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $().UItoTop({
+            easingType: 'easeOutQuart'
+        });
+
+    });
+</script>
+
+<a href="#home" class="scroll" id="toTop" style="display: block;">
+    <span id="toTopHover" style="opacity: 1;"> </span>
+</a>
+<!--<script type="text/javascript" src="js/bootstrap.js"></script>-->
+
+
+</body>
+
+</html>

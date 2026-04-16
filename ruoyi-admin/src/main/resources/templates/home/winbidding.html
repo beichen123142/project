@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <th:block th:include="common/include :: header('首页 - 山东诚通')" />
+	<script type="application/x-javascript">
+		addEventListener("load", function () {
+			setTimeout(hideURLbar, 0);
+		}, false);
+
+		function hideURLbar() {
+			window.scrollTo(0, 1);
+		}
+	</script>
+</head>
+
+<body>
+	<!--顶部的菜单栏-->
+	<div class="header_w3layouts_agile-main inner_banner">
+        <th:block th:replace="common/head :: public_header(activeUri='index')"/>
+	</div>
+	<!--//顶部菜单栏结束-->
+
+	<!--/首页链接-->
+	<div class="services-breadcrumb">
+		<div class="inner_breadcrumb">
+
+			<ul class="short">
+				<li>
+					<a th:href="@{/home/index}">首页</a>
+					<span>|</span>
+				</li>
+				<li>中标公告</li>
+			</ul>
+		</div>
+
+
+		<!--内容部分开始-->
+		<div>
+			<div class="container">
+				<!--标题标签-->
+				<h3 class="header_w3layouts_agile" style="padding: 0.5em 0;">中标公告</h3>
+				<!--搜索框和日期搜索框-->
+                <form class="navbar-form navbar-center" role="search">
+                    <form th:action="@{/winbidding}" method="get">
+                        <div class="form-group">
+                            <input type="text" class="form-control" placeholder="请输入公告标题" name="title">
+                            <button type="submit" class="btn btn-default">搜索</button>
+                        </div>
+                    </form>
+                </form>
+			</div>
+		</div>
+		<!--主要页面内容-->
+        <div style="width:85%;margin:0 auto">
+            <div th:each="zhongb1 : ${zhongb}" style="width: 100%;height: 100%;border-bottom: 1px solid #eaeaea;transition: all .5s ease; margin:0 auto;margin-top: 20px;"
+                 class="big">
+                <a th:href="@{/home/general/} + ${zhongb1.id}">
+                    <div style="padding:2em ;">
+                        <h4 class="header_w3layouts_agile" style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 800px;"><b th:utext="${zhongb1.getAnReleaseCycle()}"></b> <b>|</b> <b th:utext="${zhongb1.getAnnouncementTitle()}"/></h4>
+                        <div style="text-align:left ;">
+								<span class="header_w3layouts_agile">
+									<i>
+										<!--字体前面的矢量图-->
+										<svg t="1678771183544" class="icon" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="1412" width="15" height="15">
+											<path
+                                                d="M511.936 101.312a410.688 410.688 0 1 1 0 821.376 410.688 410.688 0 0 1 0-821.376z m0 93.376a317.312 317.312 0 1 0 0 634.624 317.312 317.312 0 0 0 0-634.624z m32.256 130.624c10.24 0 18.624 8.32 18.624 18.688v130.688h117.12c10.24 0 18.624 8.32 18.624 18.624v48.512c0 10.24-8.32 18.624-18.624 18.624H493.248a18.688 18.688 0 0 1-18.688-18.624V344c0-10.304 8.384-18.688 18.688-18.688h50.944z"
+                                                fill="#bfbfbf" p-id="1413"></path>
+										</svg>
+									</i>
+									发布时间 :  <i th:utext="${#dates.format(zhongb1.getCreatTime(), 'yyyy-MM-dd')}"></i>
+								</span>
+                            <span class="header_w3layouts_agile">
+									<i>
+										<!--字体前面的矢量图-->
+										<svg t="1678776846635" class="icon" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="1800" width="15" height="15">
+											<path
+                                                d="M479.424 766.848c124.096 0 238.976-78.912 345.472-249.6C721.088 347.264 606.528 268.8 479.36 268.8c-126.976 0-241.216 78.464-344.256 248.512 105.792 170.688 220.224 249.6 344.32 249.6z m0-574.848c154.048 0 286.72 94.208 397.824 282.56l6.784 11.712 7.168 12.736c6.464 11.648 6.4 25.856-0.192 37.44l-7.68 13.312c-115.2 195.776-249.856 293.632-403.904 293.632-151.104 0-283.2-94.08-396.16-282.368l-5.44-9.216c-1.92-3.2-4.16-7.04-6.784-11.776l-2.112-3.648a38.336 38.336 0 0 1-0.192-37.312l6.464-11.648 3.456-6.016C189.888 288.448 323.456 192 479.424 192z m0.64 172.48a153.28 153.28 0 1 0 0 306.56 153.28 153.28 0 0 0 0-306.56z m0 76.608a76.608 76.608 0 1 1 0 153.28 76.608 76.608 0 0 1 0-153.28z"
+                                                fill="#cdcdcd" p-id="1801"></path>
+										</svg>
+									</i>
+									点击量 : 408
+								</span>
+                        </div>
+                        <article></article>
+                    </div>
+                    <div>
+                        <!--向右的图标-->
+                        <img src="/images/向右.png" style="height: 50px;width:50px;margin-top: -65px; float: right;
+					transition: all .5s ease;">
+                    </div>
+                </a>
+            </div>
+            <!-- 分页功能开始-->
+            <ul class="pagination justify-content-end">
+                <li class="page-item" th:classappend="${page.pageNum == 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{${path}(pageNum=1)}">首页</a>
+                </li>
+                <li class="page-item" th:classappend="${page.pageNum == 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{${path}(pageNum=${page.pageNum - 1})}">上一页</a>
+                </li>
+                <li class="page-item" th:classappend="${page.pageNum == i} ? 'active'">
+                    <a class="page-link" th:href="@{${path}(pageNum=${i})}" th:text="${i}" th:each="i:${#numbers.sequence(1, pages)}"></a>
+                </li>
+                <li class="page-item" th:classappend="${page.pageNum == pages} ? 'disabled'">
+                    <a class="page-link" th:href="@{${path}(pageNum=${page.pageNum + 1})}">下一页</a>
+                </li>
+                <li class="page-item" th:classappend="${page.pageNum == pages} ? 'disabled'">
+                    <a class="page-link" th:href="@{${path}(pageNum=${pages})}">尾页</a>
+                </li>
+            </ul>
+            <!--分页功能结束-->
+        </div>
+		<!--主要内容部分结束-->
+	</div>
+	</div>
+	</div>
+	<div class="clearfix"></div>
+	</div>
+	</div>
+	</div>
+	<!--底部公司信息开始-->
+
+    <th:block  th:replace="common/footer :: footer"/>
+
+    <th:block  th:replace="common/include :: footer"/>
+	<!--底部公司信息结束-->
+
+	<script type="text/javascript">
+		// window.onload = function () {
+		// 	document.getElementById("password1").onchange = validatePassword;
+		// 	document.getElementById("password2").onchange = validatePassword;
+		// }
+        //
+		// function validatePassword() {
+		// 	var pass2 = document.getElementById("password2").value;
+		// 	var pass1 = document.getElementById("password1").value;
+		// 	if (pass1 != pass2)
+		// 		document.getElementById("password2").setCustomValidity("Passwords Don't Match");
+		// 	else
+		// 		document.getElementById("password2").setCustomValidity('');
+		// 	//empty string means no validation error
+		// }
+	</script>
+	<!-- //password-script -->
+
+	<!--search-bar-->
+<!--	<script src="js/main.js"></script>-->
+<!--	&lt;!&ndash; start-smoth-scrolling &ndash;&gt;-->
+<!--	<script type="text/javascript" src="js/move-top.js"></script>-->
+<!--	<script type="text/javascript" src="js/easing.js"></script>-->
+	<script type="text/javascript">
+		jQuery(document).ready(function ($) {
+			$(".scroll").click(function (event) {
+				event.preventDefault();
+				$('html,body').animate({
+					scrollTop: $(this.hash).offset().top
+				}, 900);
+			});
+		});
+	</script>
+	<!-- start-smoth-scrolling -->
+	<script type="text/javascript">
+		$(document).ready(function () {
+			/*
+									var defaults = {
+											containerID: 'toTop', // fading element id
+										containerHoverID: 'toTopHover', // fading element hover id
+										scrollSpeed: 1200,
+										easingType: 'linear'
+										};
+									*/
+
+			$().UItoTop({
+				easingType: 'easeOutQuart'
+			});
+
+		});
+	</script>
+	<a href="#" id="toTop" style="display: block;">
+		<span id="toTopHover" style="opacity: 1;"> </span>
+	</a>
+<!--	<script type="text/javascript" src="js/bootstrap.js"></script>-->
+
+
+</body>
+
+</html>

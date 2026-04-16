@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <th:block th:include="common/include :: header('首页 - 山东诚通')" />
+
+	<script type="application/x-javascript">
+		addEventListener("load", function () {
+			setTimeout(hideURLbar, 0);
+		}, false);
+
+		function hideURLbar() {
+			// window.scrollTo(0, 1);
+		}
+	</script>
+</head>
+
+<body>
+	<!--顶部的菜单栏-->
+	<div class="header_w3layouts_agile-main">
+        <th:block th:replace="common/head :: public_header(activeUri='index')"/>
+		<!-- 轮播图部分 -->
+		<div class="slider">
+            <div class="callbacks_container">
+                <ul class="rslides callbacks callbacks1" id="slider4">
+<!--                     使用th:each循环遍历轮播图片列表 -->
+<!--                    <li th:each="image : ${images}">-->
+<!--                        <div class="banner-top" th:style="'background-image: url(http://192.168.50.135:49000/ruoyi/'+${image.fileName}+') no-repeat 0px 0px;;'"></div>-->
+<!--                    </li>-->
+                    <li th:each="image : ${images}">
+                        <div th:style="'background-image: url(http://192.168.50.135:49000/ruoyi/'+${image.fileName}+') ; background-size: cover; -webkit-background-size: cover; -moz-background-size: cover; -o-background-size: cover; -moz-background-size: cover; min-height: 750px;'"></div>
+                    </li>
+
+                </ul>
+            </div>
+			<div class="clearfix"> </div>
+
+			<!--滑块-->
+		</div>
+	</div>
+	<!--//顶部菜单栏结束-->
+
+
+	<!--关于我们模块开始-->
+	<div class="banner_bottom">
+		<div class="banner_bottom_in" >
+			<!--关于我们标签-->
+			<h3 class="header_w3layouts_agile" data-aos="fade-down">山东诚通
+			</h3>
+			<!--关于我们的内容-->
+            <p th:utext="${wenhua.getDetailedInformation()}" >
+            </p>
+			<div class="edu_button" data-aos="fade-up">
+				<!--了解更多按钮-->
+				<a class="btn btn-primary btn-lg" th:href="@{about}" role="button">了解更多</a>
+			</div>
+			<div class="clearfix"></div>
+		</div>
+	</div>
+	<!--//关于模块结束-->
+
+    <div class="banner_bottom" style="background-color: #f2f2f2;">
+        <div class="banner_bottom_in">
+            <!--关于我们标签-->
+            <h3 class="header_w3layouts_agile" data-aos="fade-down" style="font-size:35px ;">根据客户需求为客户提供最优质的解决方案</h3>
+            <!--关于我们的内容-->
+            <p>
+                山东诚通项目管理有限公司始终遵循 努力实践高效、优质的经营服务理念，坚持客户第一， 为客户提供全方位服务、创造最大效益
+            </p>
+            <ul>
+
+                <li style=" list-style-type: none;float: left;width: 33.33%;" class="flip-container">
+                    <a th:href="@{/home/gallery}"><img src="/offcialwebsite/images/yw_1_01.png" style="width:4em" /></a>
+                        <span>
+<!--					<img src="/offcialwebsite/images/校园荣誉.png" style="width:7em" alt="Image" class="flipper">-->
+					        <p>造价咨询</p>
+				        </span>
+
+
+                </li>
+
+                <li style=" list-style-type: none;float: left;width: 33.33%;">
+                    <a th:href="@{/home/gallery}"><img src="/offcialwebsite/images/yw_4_01.png" style="width:4em" /></a>
+                        <span>
+<!--						<img  src="/offcialwebsite/images/诚信合作握手 (1).png" style="width:7em">-->
+						<p>政府采购</p>
+					</span>
+
+
+                </li>
+                <a th:href="@{/home/gallery}"><img src="/offcialwebsite/images/yw_2_01.png"  style="width:4em" ></a>
+                <li style=" list-style-type: none;float: left;width: 33.33%;">
+                        <span>
+<!--							<img src="/offcialwebsite/images/首页小人员绩效 .png" style="width:7em">-->
+
+					        <p>招标代理</p>
+						</span>
+
+
+                </li>
+            <div class="edu_button" data-aos="fade-up">
+                <!--了解更多按钮-->
+<!--                                <a class="btn btn-primary btn-lg" th:href="@{gallery}"  role="button">了解更多</a>-->
+                <p class="btn"></p>
+            </div>
+            <!-- <div class="clearfix"></div> -->
+        </div>
+    </div>
+<!--	<div class="banner_bottom" style="background-color: #f2f2f2;">-->
+<!--		<div class="banner_bottom_in">-->
+<!--			&lt;!&ndash;关于我们标签&ndash;&gt;-->
+<!--			<h3 class="header_w3layouts_agile" data-aos="fade-down" style="font-size:35px ;">做您身边专业可靠的招标代理-->
+<!--				与您一同实现卓越-->
+<!--			</h3>-->
+<!--			&lt;!&ndash;关于我们的内容&ndash;&gt;-->
+<!--			<p>-->
+<!--				山东诚通项目管理有限公司始终遵循“公开、公平、公正”的服务准则，努力实践高效、优质的经营服务理念，坚持客户第一， 为客户提供全方位服务、创造最大效益-->
+<!--			</p>-->
+<!--			<ul>-->
+<!--				<li style=" list-style-type: none;float: left;width: 33.33%;" class="flip-container">-->
+<!--				<span>-->
+<!--					<img src="/offcialwebsite/images/校园荣誉.png" style="width:7em" alt="Image" class="flipper">-->
+<!--					&lt;!&ndash; <strong>-->
+<!--						"37"-->
+<!--						<span>年</span>-->
+<!--					</strong> &ndash;&gt;-->
+<!--					<p>专注招标   砥砺奋进</p>-->
+<!--				</span>-->
+<!--				</li>-->
+<!--				<li style=" list-style-type: none;float: left;width: 33.33%;">-->
+<!--					<span>-->
+<!--						<img  src="/offcialwebsite/images/诚信合作握手 (1).png" style="width:7em">-->
+<!--						&lt;!&ndash; <strong>-->
+<!--							"37"-->
+<!--							<span>年</span>-->
+<!--						</strong> &ndash;&gt;-->
+<!--						<p>专注招标   砥砺奋进</p>-->
+<!--					</span>-->
+<!--					</li>-->
+<!--					<li style=" list-style-type: none;float: left;width: 33.33%;">-->
+<!--						<span>-->
+<!--							<img src="/offcialwebsite/images/首页小人员绩效 .png" style="width:7em">-->
+<!--							&lt;!&ndash; <strong>-->
+<!--								"37"-->
+<!--								<span>年</span>-->
+<!--							</strong> &ndash;&gt;-->
+<!--							<p>专注招标   砥砺奋进</p>-->
+<!--						</span>-->
+<!--						</li>-->
+<!--			</ul>-->
+<!--			<div class="edu_button" data-aos="fade-up">-->
+<!--				&lt;!&ndash;了解更多按钮&ndash;&gt;-->
+<!--				<a class="btn btn-primary btn-lg" th:href="@{about}"  role="button">了解更多</a>-->
+<!--			</div>-->
+<!--			&lt;!&ndash; <div class="clearfix"></div> &ndash;&gt;-->
+<!--		</div>-->
+<!--	</div>-->
+
+	<!--招标信息模块开始-->
+	<div class="sec_video" style="background-color: #fff;">
+		<div class="container">
+			<!--招标信息的标签-->
+			<h3 class="header_w3layouts_agile" data-aos="fade-down" >招标信息</h3>
+			<!-- <h4 class="header_w3layouts_agile" data-aos="fade-down">BIDDING INFORMATION
+			</h4> -->
+			<!--招标信息的内容-->
+			<div class="about-main about1">
+				<div class="col-md-4 about-gd ab-right">
+					<div class="about-sub-gd" data-aos="fade-left" >
+<!--						<h4 th:utext="${#dates.format(#dates.createNow(), 'yyyy-MM-dd')}"></h4>-->
+                        <h4 th:utext="${#dates.format(zbxx1.getReleaseTime(), 'yyyy-MM-dd')}"></h4>
+                        <p  th:utext="${zbxx1.getNewsHeadlines()}"> </p>
+
+<!--                        th:utext="${zhongb.getCreatTime()}"-->
+                    </div>
+					<div class="about-sub-gd">
+                        <h4 th:utext="${#dates.format(zbxx2.getReleaseTime(), 'yyyy-MM-dd')}"></h4>
+                        <p  th:utext="${zbxx2.getNewsHeadlines()}"> </p>
+					</div>
+				</div>
+				<div class="col-md-4 about-gd1" data-aos="fade-down">
+					<img src="/offcialwebsite/images/pexels-photo-1563355.jpeg" class="img-responsive" alt="">
+				</div>
+				<div class="col-md-4 about-gd ab-right" data-aos="fade-right">
+					<div class="about-sub-gd">
+                        <h4 th:utext="${#dates.format(zbxx3.getReleaseTime(), 'yyyy-MM-dd')}"></h4>
+                        <p  th:utext="${zbxx3.getNewsHeadlines()}"> </p>
+					</div>
+					<div class="about-sub-gd">
+                        <h4 th:utext="${#dates.format(zbxx4.getReleaseTime(), 'yyyy-MM-dd')}"></h4>
+                        <p  th:utext="${zbxx4.getNewsHeadlines()}"> </p>
+					</div>
+				</div>
+
+				<div class="clearfix"></div>
+			</div>
+		</div>
+	</div>
+	<!--//招标信息模块结束-->
+
+	<!--/业绩案例模块开始-->
+	<div class="services" style="background-image:url(/offcialwebsite/images/hmc4bg.jpg) ;">
+		<div class="container">
+			<!--业绩案例标签-->
+			<h3 class="header_w3layouts_agile" style="color:#fff ;">经典案例</h3>
+			<!-- <h4 class="header_w3layouts_agile">PERFORMANCE CASE</h4> -->
+			<!--业绩案例内容-->
+
+			<div class="inner_sec_w3_agileinfo">
+				<div class="col-md-4 grid_info_main" data-aos="zoom-in" >
+					<div class="grid_info">
+						<div class="icon_info" style="background-color: #f2f2f2;width: 350px;height: 450px;">
+							<img src="/offcialwebsite/images/pexels-photo-2850287.webp" style="width:300px">
+							<h5 th:utext="${jdal1.getNewsHeadlines()}"></h5>
+							<p  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 300px;" th:utext="${jdal1.getDetailedInformation()}"></p>
+						</div>
+					</div>
+
+				</div>
+				<div class="col-md-4 grid_info_main" data-aos="zoom-in">
+					<div class="grid_info" >
+						<div class="icon_info" style="background-color: #f2f2f2;width: 350px;height: 450px;">
+							<img src="/offcialwebsite/images/pexels-photo-1563355.jpeg" style="width:300px">
+                            <h5 th:utext="${jdal2.getNewsHeadlines()}"></h5>
+                            <p style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 300px;" th:utext="${jdal2.getDetailedInformation()}"></p>
+						</div>
+					</div>
+
+				</div>
+				<div class="col-md-4 grid_info_main" data-aos="zoom-in">
+					<div class="grid_info">
+						<div class="icon_info" style="background-color: #f2f2f2;width: 350px;height: 450px;">
+							<img src="/offcialwebsite/images/pexels-photo-1563355.jpeg" style="width:300px">
+                            <h5 th:utext="${jdal3.getNewsHeadlines()}"></h5>
+                            <p style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 300px;" th:utext="${jdal3.getDetailedInformation()}"></p>
+						</div>
+					</div>
+
+				</div>
+
+				<div class="clearfix"> </div>
+			</div>
+		</div>
+	</div>
+	<!--业绩案例模块结束-->
+
+<!--	<div class="banner_bottom" style="background-color: #f2f2f2;">-->
+<!--		<div class="container">-->
+<!--			<div class="tittle_head">-->
+<!--				<h3 class="header_w3layouts_agile">新闻中心</h3>-->
+<!--			</div>-->
+<!--			<div class="inner_sec_w3_agileinfo">-->
+<!--				<div class="col-md-8 map">-->
+<!--					&lt;!&ndash;左边图片&ndash;&gt;-->
+<!--					<img src="/offcialwebsite/images/pexels-photo-457881.jpeg" style="width:auto;-->
+<!--					height:auto;-->
+<!--					max-width:100%;-->
+<!--					max-height:100%;width: 760px;height:458px;">-->
+<!--				</div>-->
+<!--				&lt;!&ndash;右边内容框&ndash;&gt;-->
+<!--				<div class="col-md-4 contact_grids_info">-->
+<!--					<div class="contact_grid" data-aos="fade-down">-->
+<!--						<div class="contact_grid_right">-->
+<!--							<h4 th:utext="${xwzx1.getNewsHeadlines()}">-->
+<!--							</h4>-->
+<!--							<p th:utext="${#dates.format(xwzx1.getReleaseTime(), 'yyyy')}"></p>-->
+<!--							<p th:utext="${#dates.format(xwzx1.getReleaseTime(), 'MM-dd')}"></p>-->
+<!--						</div>-->
+<!--					</div>-->
+<!--					<div class="contact_grid" data-aos="slide-up">-->
+<!--						<div class="contact_grid_right">-->
+<!--                            <h4 th:utext="${xwzx2.getNewsHeadlines()}">-->
+<!--                            </h4>-->
+<!--                            <p th:utext="${#dates.format(xwzx2.getReleaseTime(), 'yyyy')}"></p>-->
+<!--                            <p th:utext="${#dates.format(xwzx2.getReleaseTime(), 'MM-dd')}"></p>-->
+<!--						</div>-->
+<!--					</div>-->
+<!--					<div class="contact_grid"  data-aos="fade-up">-->
+
+<!--						<div class="contact_grid_right">-->
+<!--                            <h4 th:utext="${xwzx3.getNewsHeadlines()}">-->
+<!--                            </h4>-->
+<!--                            <p th:utext="${#dates.format(xwzx3.getReleaseTime(), 'yyyy')}"></p>-->
+<!--                            <p th:utext="${#dates.format(xwzx3.getReleaseTime(), 'MM-dd')}"></p>-->
+<!--						</div>-->
+<!--						<div class="clearfix"> </div>-->
+<!--					</div>-->
+<!--					<div class="clearfix"> </div>-->
+<!--				</div>-->
+<!--				<div class="clearfix"> </div>-->
+<!--			</div>-->
+
+
+<!--			<div class="clearfix"> </div>-->
+
+<!--		</div>-->
+<!--	</div>-->
+	<!--//内容部分结束-->
+
+	<!--底部公司信息开始-->
+    <th:block  th:replace="common/footer :: footer"/>
+
+    <th:block  th:replace="common/include :: footer"/>
+	<!--底部公司信息结束-->
+
+	<!-- js -->
+<!--	<script type="text/javascript" src="js/jquery-2.2.3.min.js"></script>-->
+	<!-- //js -->
+<!--	 password-script -->
+<!--	<script type="text/javascript">-->
+<!--		window.onload = function () {-->
+<!--			document.getElementById("password1").onchange = validatePassword;-->
+<!--			document.getElementById("password2").onchange = validatePassword;-->
+<!--		}-->
+
+<!--		function validatePassword() {-->
+<!--			var pass2 = document.getElementById("password2").value;-->
+<!--			var pass1 = document.getElementById("password1").value;-->
+<!--			if (pass1 != pass2)-->
+<!--				document.getElementById("password2").setCustomValidity("Passwords Don't Match");-->
+<!--			else-->
+<!--				document.getElementById("password2").setCustomValidity('');-->
+<!--			//empty string means no validation error-->
+<!--		}-->
+<!--	</script>-->
+<!--	 //password-script-->
+<!--	 /js files-->
+
+
+<!--	 //js files-->
+<!--	search-bar-->
+<!--	<script src="js/main.js"></script>-->
+<!--	<script src="js/responsiveslides.min.js"></script>-->
+	<script>
+		$(function () {
+			$("#slider4").responsiveSlides({
+				auto: true,
+				pager: true,
+				nav: false,
+				speed: 1000,
+				namespace: "callbacks",
+				before: function () {
+					$('.events').append("<li>before event fired.</li>");
+				},
+				after: function () {
+					$('.events').append("<li>after event fired.</li>");
+				}
+			});
+		});
+	</script>
+<!--	search-bar start-smoth-scrolling-->
+<!--	<script type="text/javascript" src="js/move-top.js"></script>-->
+<!--	<script type="text/javascript" src="js/easing.js"></script>-->
+	<script type="text/javascript">
+		jQuery(document).ready(function ($) {
+			$(".scroll").click(function (event) {
+				event.preventDefault();
+				$('html,body').animate({
+					scrollTop: $(this.hash).offset().top
+				}, 900);
+			});
+		});
+	</script>
+
+	<script type="text/javascript">
+		$(document).ready(function () {
+			/*
+									var defaults = {
+											containerID: 'toTop', // fading element id
+										containerHoverID: 'toTopHover', // fading element hover id
+										scrollSpeed: 1200,
+										easingType: 'linear'
+										};
+									*/
+
+			$().UItoTop({
+				easingType: 'easeOutQuart'
+			});
+
+		});
+	</script>
+	<a href="#home" class="scroll" id="toTop" style="display: block;">
+		<span id="toTopHover" style="opacity: 1;"> </span>
+	</a>
+<!--	<script type="text/javascript" src="js/bootstrap.js"></script>-->
+
+	<style>
+		.copyrights {
+			text-indent: -9999px;
+			height: 0;
+			line-height: 0;
+			font-size: 0;
+			overflow: hidden;
+		}
+	</style>
+
+</body>
+
+</html>

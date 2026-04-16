@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pict.mapper.BiddingInformationMapper">
+
+    <resultMap type="com.ruoyi.pict.domain.BiddingInformation" id="InformationResult">
+        <result property="id" column="id"/>
+        <result property="newsColumn" column="news_column"/>
+        <result property="releaseCycle" column="release_cycle"/>
+        <result property="newsHeadlines" column="news_headlines"/>
+        <result property="releaseTime" column="release_time"/>
+        <result property="detailedInformation" column="detailed_information"/>
+    </resultMap>
+
+
+</mapper>

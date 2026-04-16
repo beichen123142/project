@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<!--	<title>Contact</title>-->
+<!--	<meta name="viewport" content="width=device-width, initial-scale=1">-->
+<!--	<meta charset="utf-8">-->
+<!--	<meta name="keywords" content="" />-->
+    <th:block th:include="common/include :: header('首页 - 山东诚通')" />
+
+	<script type="application/x-javascript">
+		addEventListener("load", function () {
+			setTimeout(hideURLbar, 0);
+		}, false);
+
+		function hideURLbar() {
+			window.scrollTo(0, 1);
+		}
+	</script>
+<!--	<link href="css/bootstrap.css" rel='stylesheet' type='text/css' />-->
+<!--	<link href="css/style.css" rel='stylesheet' type='text/css' />-->
+<!--	<link href="css/contact.css" rel='stylesheet' type='text/css' />-->
+<!--	<link href="css/font-awesome.css" rel="stylesheet">-->
+<!--	<link href="http://fonts.googleapis.com/css?family=Merriweather+Sans:300,300i,400,400i,700,700i,800" rel="stylesheet">-->
+<!--	<link href="http://fonts.googleapis.com/css?family=Mallanna" rel="stylesheet">-->
+</head>
+
+<body>
+
+	<!--顶部的菜单栏-->
+	<div class="header_w3layouts_agile-main inner_banner">
+<!--		<header class="header" id="home">-->
+<!--			&lt;!&ndash;/导航栏开始&ndash;&gt;-->
+<!--			<div class="top-bar">-->
+<!--				<nav class="navbar navbar-default navbar-fixed-top">-->
+
+<!--					<div class="navbar-header">-->
+<!--						<button type="button" class="navbar-toggle collapsed" data-toggle="collapse"-->
+<!--							data-target="#bs-example-navbar-collapse-1">-->
+<!--							<span class="sr-only">Toggle navigation</span>-->
+<!--							<span class="icon-bar"></span>-->
+<!--							<span class="icon-bar"></span>-->
+<!--							<span class="icon-bar"></span>-->
+<!--						</button>-->
+
+<!--						&lt;!&ndash;导航栏的图标和公司名称&ndash;&gt;-->
+<!--						<h1 style="padding: auto;">-->
+<!--							<a class="navbar-brand" href="index.html" style="font-size:25px;">-->
+<!--								<img src="/images/微信图片_20230316091343(1).png" style="max-width:80% ;">-->
+<!--								山东诚通-->
+<!--							</a>-->
+<!--						</h1>-->
+<!--					</div>-->
+<!--					&lt;!&ndash; 导航栏的链接，表单，下拉菜单 &ndash;&gt;-->
+<!--					<div class="collapse navbar-collapse nav-wil" id="bs-example-navbar-collapse-1">-->
+<!--						<nav>-->
+<!--							<ul class="top_nav">-->
+<!--								<li>-->
+<!--									<a class="active" href="index.html">首页</a>-->
+<!--								</li>-->
+<!--								<li>-->
+<!--									<a href="about.html">关于我们</a>-->
+<!--								</li>-->
+<!--								<li>-->
+<!--									<a href="gallery.html">业务内容</a>-->
+<!--								</li>-->
+<!--								<li class="dropdown">-->
+<!--									<a href="#" class="dropdown-toggle" data-toggle="dropdown" data-hover="Pages"-->
+<!--										role="button" aria-haspopup="true" aria-expanded="false">招标信息-->
+<!--										<span class="fa fa-angle-down"></span>-->
+<!--									</a>-->
+<!--									<ul class="dropdown-menu">-->
+<!--										<li>-->
+<!--											<a href="services.html">招标公告</a>-->
+<!--										</li>-->
+<!--										<li>-->
+<!--											<a href="change.html">变更公告</a>-->
+<!--										</li>-->
+<!--										<li>-->
+<!--											<a href="winbidding.html">中标公告</a>-->
+<!--										</li>-->
+<!--									</ul>-->
+<!--								</li>-->
+<!--								<li class="dropdown">-->
+<!--									<a href="#" class="dropdown-toggle" data-toggle="dropdown" data-hover="Pages"-->
+<!--										role="button" aria-haspopup="true" aria-expanded="false">新闻中心-->
+<!--										<span class="fa fa-angle-down"></span>-->
+<!--									</a>-->
+<!--									<ul class="dropdown-menu">-->
+<!--										<li>-->
+<!--											<a href="company.html">公司新闻</a>-->
+<!--										</li>-->
+<!--										<li>-->
+<!--											<a href="dynamic.html">行业动态</a>-->
+<!--										</li>-->
+
+<!--									</ul>-->
+<!--								</li>-->
+
+<!--								<li>-->
+<!--									<a href="contact.html">联系我们</a>-->
+<!--								</li>-->
+<!--							</ul>-->
+<!--						</nav>-->
+<!--					</div>-->
+<!--				</nav>-->
+<!--			</div>-->
+<!--			&lt;!&ndash;//导航栏结束&ndash;&gt;-->
+<!--		</header>-->
+        <th:block th:replace="common/head :: public_header(activeUri='index')"/>
+
+    </div>
+	<!--//顶部菜单栏结束-->
+
+	<!--/首页链接开始-->
+	<div class="services-breadcrumb">
+		<div class="inner_breadcrumb">
+
+			<ul class="short">
+				<li>
+                    <a th:href="@{/home/index}">首页</a>
+					<span>|</span>
+				</li>
+				<li>联系我们</li>
+			</ul>
+		</div>
+	</div>
+	<!--//首页链接结束-->
+
+	<!--/内容部分开始-->
+	<div class="banner_bottom">
+		<div class="banner_bottom_in">
+			<!--关于我们标签-->
+			<h3 class="header_w3layouts_agile" data-aos="fade-down">联系我们
+			</h3>
+			<br>
+			<br>
+
+			<!--关于我们的内容-->
+			<span style="float:left;">地址：山东省济南市历下区经十路9999号黄金时代广场GH座裙房322室</span>
+			<br>
+			<br>
+			<span style="float:left">邮箱：15866755766@163.com</span></span>
+			<br>
+			<br>
+			<span style="float:left">电话：15866755766</span>
+			<br>
+			<br>
+			<div class="clearfix"></div>
+		</div>
+	</div>
+	<!--//内容部分结束-->
+	<!--底部公司信息开始-->
+
+<!--	<div class="copy" >-->
+<!--        <p class="content" style="text-align: center;">-->
+<!--				<span style="font-size: 16px;">-->
+<!--					<strong>-->
+<!--						<span style="line-height: 2; ">-->
+<!--								&lt;!&ndash;相关信息存到数据库  至少六个字段&ndash;&gt;-->
+<!--							<span class="span_font" style="color: #A9A9A9;" >Copyright ©2023 鲁ICP备2023006151号</span>-->
+<!--							<span class="span_font" style="color: #A9A9A9;">&nbsp;</span>-->
+<!--							<span class="span_font" style="color: #A9A9A9;">公司地址:山东省济南市历下区经十路9999号黄金时代广场GH座裙房322室</span><br>-->
+<!--							<span class="span_font" style="color: #A9A9A9;">&nbsp;&nbsp;&nbsp;</span>-->
+<!--							<span class="span_font" style="color: #A9A9A9;">Email: 15866755766@163.com | 联系手机：15866755766</span><br>-->
+<!--							<span class="span_font" style="color: #A9A9A9;">技术支持：山东鲁浦信息技术有限公司</span>-->
+<!--						</span>-->
+<!--					</strong>-->
+<!--				</span>-->
+<!--        </p>-->
+<!--    </div>-->
+    <th:block  th:replace="common/footer :: footer"/>
+
+    <th:block  th:replace="common/include :: footer"/>
+	<!--底部公司信息结束-->
+	<!-- js -->
+<!--	<script type="text/javascript" src="js/jquery-2.2.3.min.js"></script>-->
+	<!-- //js -->
+	<!-- password-script -->
+	<script type="text/javascript">
+		// window.onload = function () {
+		// 	document.getElementById("password1").onchange = validatePassword;
+		// 	document.getElementById("password2").onchange = validatePassword;
+		// }
+        //
+		// function validatePassword() {
+		// 	var pass2 = document.getElementById("password2").value;
+		// 	var pass1 = document.getElementById("password1").value;
+		// 	if (pass1 != pass2)
+		// 		document.getElementById("password2").setCustomValidity("Passwords Don't Match");
+		// 	else
+		// 		document.getElementById("password2").setCustomValidity('');
+		// 	//empty string means no validation error
+		// }
+	</script>
+	<!-- //password-script -->
+	<!-- /js files -->
+<!--	<link href='css/aos.css' rel='stylesheet prefetch' type="text/css" media="all" />-->
+<!--	<link href='css/aos-animation.css' rel='stylesheet prefetch' type="text/css" media="all" />-->
+<!--	<script src='js/aos.js'></script>-->
+<!--	<script src="js/aosindex.js"></script>-->
+<!--	&lt;!&ndash; //js files &ndash;&gt;-->
+<!--	&lt;!&ndash;search-bar&ndash;&gt;-->
+<!--	<script src="js/main.js"></script>-->
+<!--	&lt;!&ndash;//search-bar&ndash;&gt;-->
+<!--	&lt;!&ndash; start-smoth-scrolling &ndash;&gt;-->
+<!--	<script type="text/javascript" src="js/move-top.js"></script>-->
+<!--	<script type="text/javascript" src="js/easing.js"></script>-->
+	<script type="text/javascript">
+		jQuery(document).ready(function ($) {
+			$(".scroll").click(function (event) {
+				event.preventDefault();
+				$('html,body').animate({
+					scrollTop: $(this.hash).offset().top
+				}, 900);
+			});
+		});
+	</script>
+	<!-- start-smoth-scrolling -->
+	<script type="text/javascript">
+		$(document).ready(function () {
+			/*
+									var defaults = {
+							  			containerID: 'toTop', // fading element id
+										containerHoverID: 'toTopHover', // fading element hover id
+										scrollSpeed: 1200,
+										easingType: 'linear'
+							 		};
+									*/
+
+			$().UItoTop({
+				easingType: 'easeOutQuart'
+			});
+
+		});
+	</script>
+	<a href="#" id="toTop" style="display: block;">
+		<span id="toTopHover" style="opacity: 1;"> </span>
+	</a>
+<!--	<script type="text/javascript" src="js/bootstrap.js"></script>-->
+
+
+</body>
+
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<title>业务内容</title>
+
+    <th:block th:include="common/include :: header('首页 - 山东诚通')" />
+	<script type="application/x-javascript">
+		addEventListener("load", function () {
+			setTimeout(hideURLbar, 0);
+		}, false);
+
+		function hideURLbar() {
+			window.scrollTo(0, 1);
+		}
+	</script>
+
+</head>
+
+<body>
+	<!--顶部的菜单栏-->
+	<div class="header_w3layouts_agile-main inner_banner">
+
+        <th:block th:replace="common/head :: public_header(activeUri='index')"/>
+
+    </div>
+	<!--//顶部菜单栏结束-->
+	<!--/short-->
+
+	<div class="services-breadcrumb">
+		<div class="inner_breadcrumb">
+
+			<ul class="short">
+				<li>
+					<a th:href="@{/home/index}">首页</a>
+					<span>|</span>
+				</li>
+				<li>业务内容</li>
+			</ul>
+		</div>
+	</div>
+	<!--//short-->
+	<!-- //inner_content -->
+    <div class="banner_bottom" style="background-color: #f2f2f2;">
+        <div class="banner_bottom_in">
+            <!--关于我们标签-->
+            <h3 class="header_w3layouts_agile" data-aos="fade-down" style="font-size:35px ;">根据客户需求为客户提供最优质的解决方案</h3>
+            <!--关于我们的内容-->
+            <p>
+                山东诚通项目管理有限公司始终遵循 努力实践高效、优质的经营服务理念，坚持客户第一， 为客户提供全方位服务、创造最大效益
+            </p>
+            <ul>
+                <li style=" list-style-type: none;float: left;width: 33.33%;" class="flip-container">
+				<span>
+<!--					<img src="/offcialwebsite/images/校园荣誉.png" style="width:7em" alt="Image" class="flipper">-->
+                    <img src="/offcialwebsite/images/yw_1_01.png" style="width:4em" alt="Image" class="flipper"/>
+                    <!-- <strong>
+                        "37"
+                        <span>年</span>
+                    </strong> -->
+					<p>造价咨询</p>
+				</span>
+                </li>
+                <li style=" list-style-type: none;float: left;width: 33.33%;">
+					<span>
+<!--						<img  src="/offcialwebsite/images/诚信合作握手 (1).png" style="width:7em">-->
+                        <img src="/offcialwebsite/images/yw_4_01.png" style="width:4em"/>
+                        <!-- <strong>
+                            "37"
+                            <span>年</span>
+                        </strong> -->
+						<p>政府采购</p>
+					</span>
+                </li>
+                <li style=" list-style-type: none;float: left;width: 33.33%;">
+						<span>
+<!--							<img src="/offcialwebsite/images/首页小人员绩效 .png" style="width:7em">-->
+                            <img src="/offcialwebsite/images/yw_2_01.png" style="width:4em"/>
+                            <!-- <strong>
+                                "37"
+                                <span>年</span>
+                            </strong> -->
+							<p>招标代理</p>
+						</span>
+                </li>
+            </ul>
+            <div class="edu_button" data-aos="fade-up">
+                <!--了解更多按钮-->
+<!--                <a class="btn btn-primary btn-lg" th:href="@{about}"  role="button">了解更多</a>-->
+                <p class="btn"></p>
+            </div>
+            <!-- <div class="clearfix"></div> -->
+        </div>
+    </div>
+	<div class="banner_bottom">
+		<div class="container">
+			<h3 class="header_w3layouts_agile">业务内容</h3>
+			<div class="index_3">
+				<div class="index_3_in">
+<!--					<a href="">-->
+						<div class="col-md-4 index_arrange" th:each="business : ${business}">
+							<div class="index_4_in">
+                                <dt><img th:src="${business.icon}" /></dt>
+                                <dd>
+                                    <h2 th:utext="${business.businessName}"></h2>
+                                    <span th:utext="${business.businessEnglish}"></span>
+                                    <p th:utext="${business.businessIntroduce}"></p>
+                                </dd>
+							</div>
+						</div>
+<!--					</a>-->
+			</div>
+		</div>
+	</div>
+	</div>
+
+    <th:block  th:replace="common/footer :: footer"/>
+
+    <th:block  th:replace="common/include :: footer"/>
+	<!--底部公司信息结束-->
+
+	<script type="text/javascript">
+		// window.onload = function () {
+		// 	document.getElementById("password1").onchange = validatePassword;
+		// 	document.getElementById("password2").onchange = validatePassword;
+		// }
+        //
+		// function validatePassword() {
+		// 	var pass2 = document.getElementById("password2").value;
+		// 	var pass1 = document.getElementById("password1").value;
+		// 	if (pass1 != pass2)
+		// 		document.getElementById("password2").setCustomValidity("Passwords Don't Match");
+		// 	else
+		// 		document.getElementById("password2").setCustomValidity('');
+		// 	//empty string means no validation error
+		// }
+	</script>
+
+	<script type="text/javascript">
+		$(function () {
+			// $('.gallery-grid1 a').Chocolat();
+		});
+	</script>
+
+	<script type="text/javascript">
+		jQuery(document).ready(function ($) {
+			$(".scroll").click(function (event) {
+				event.preventDefault();
+				$('html,body').animate({
+					scrollTop: $(this.hash).offset().top
+				}, 900);
+			});
+		});
+	</script>
+	<!-- start-smoth-scrolling -->
+
+	<script type="text/javascript">
+		// $(document).ready(function () {
+			/*
+									var defaults = {
+											containerID: 'toTop', // fading element id
+										containerHoverID: 'toTopHover', // fading element hover id
+										scrollSpeed: 1200,
+										easingType: 'linear'
+										};
+									*/
+
+			// $().UItoTop({
+			// 	easingType: 'easeOutQuart'
+			// });
+
+		// });
+	</script>
+	<a href="#" id="toTop" style="display: block;">
+		<span id="toTopHover" style="opacity: 1;"> </span>
+	</a>
+<!--	<script type="text/javascript" src="js/bootstrap.js"></script>-->
+
+
+</body>
+
+</html>

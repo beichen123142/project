@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pict.mapper.ContactMapper">
+    <resultMap type="com.ruoyi.pict.domain.Contact" id="ContactResult">
+        <result property="id" column="id"/>
+        <result property="coKey" column="co_key"/>
+        <result property="coValue" column="co_value"/>
+        <result property="coDate" column="co_date"/>
+    </resultMap>
+</mapper>

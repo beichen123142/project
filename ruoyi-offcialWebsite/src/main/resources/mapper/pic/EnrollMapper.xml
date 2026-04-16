@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pict.mapper.EnrollMapper">
+    <resultMap type="com.ruoyi.pict.domain.Enroll" id="EnrollResult">
+        <result property="id" column="id"/>
+        <result property="enrollProName" column="enroll_pro_name"/>
+        <result property="enrollEnterprise" column="enroll_enterprise"/>
+        <result property="enrollContacts" column="enroll_contacts"/>
+        <result property="enrollTime" column="enroll_time"/>
+        <result property="enrollProcessStatus" column="enroll_process_status"/>
+        <result property="enrollName" column="enroll_name"/>
+    </resultMap>
+</mapper>

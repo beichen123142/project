@@ -1,0 +1,40 @@
+
+<!--通用css-->
+<header th:fragment="header(title)">
+    <title th:text="${title}"></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8">
+    <meta name="keywords" content="" />
+    <link th:href="@{/offcialwebsite/css/bootstrap.css}" rel='stylesheet' type='text/css'/>
+    <link th:href="@{/offcialwebsite/css/style.css}" rel='stylesheet' type='text/css'/>
+    <link th:href="@{/offcialwebsite/css/contact.css}" rel="stylesheet" type="text/css"/>
+    <link th:href="@{/offcialwebsite/css/about.css}" rel='stylesheet' type='text/css'/>
+    <link rel="stylesheet" th:href="@{/offcialwebsite/css/team.css}" type="text/css" media="all"/>
+    <link th:href="@{/offcialwebsite/css/font-awesome.css}" rel="stylesheet">
+    <link th:href="@{/offcialwebsite/css/aos.css}" rel='stylesheet' type='text/css'/>
+    <link th:href="@{/offcialwebsite/css/aos-animation.css}" rel='stylesheet' type='text/css'/>
+    <link rel="stylesheet" th:href="@{/offcialwebsite/css/chocolat.css}" type="text/css" media="screen">
+
+<!--    <link th:href="@{http://fonts.googleapis.com/css?family=Merriweather+Sans:300,300i,400,400i,700,700i,800}"-->
+<!--          rel="stylesheet">-->
+<!--    <link th:href="@{http://fonts.googleapis.com/css?family=Mallanna}" rel="stylesheet">-->
+
+
+
+</header>
+
+<!--通用js-->
+<div th:fragment="footer">
+<!--    <script th:src="@{https://cdn.jsdelivr.net/npm/vue}"></script>-->
+    <script type="text/javascript" th:src="@{/offcialwebsite/js/jquery-2.2.3.min.js}"></script>
+    <script th:src='@{/offcialwebsite/js/aos.js}'></script>
+    <script th:src="@{/offcialwebsite/js/aosindex.js}"></script>
+    <script th:src="@{/offcialwebsite/js/main.js}"></script>
+    <script th:src="@{/offcialwebsite/js/responsiveslides.min.js}"></script>
+    <script type="text/javascript" th:src="@{/offcialwebsite/js/move-top.js}"></script>
+    <script type="text/javascript" th:src="@{/offcialwebsite/js/easing.js}"></script>
+    <script type="text/javascript" th:src="@{/offcialwebsite/js/bootstrap.js}"></script>
+    <script th:src="@{/offcialwebsite/js/jquery.waypoints.min.js}"></script>
+    <script th:src="@{/offcialwebsite/js/jquery.countup.js}"></script>
+
+</div>
