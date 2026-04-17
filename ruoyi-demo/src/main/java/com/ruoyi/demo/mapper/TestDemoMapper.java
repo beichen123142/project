@@ -25,6 +25,10 @@ import java.util.List;
 })
 public interface TestDemoMapper extends BaseMapperPlus<TestDemoMapper, TestDemo, TestDemoVo> {
 
+    /**
+     * 自定义分页查询
+     * 使用安全的 SQL 构建方式，避免 SQL 注入
+     */
     Page<TestDemoVo> customPageList(@Param("page") Page<TestDemo> page, @Param("ew") Wrapper<TestDemo> wrapper);
 
     @Override
