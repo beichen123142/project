@@ -133,11 +133,24 @@ public class SysDeptServiceImpl implements ISysDeptService, DeptService {
      */
     @Override
     public String selectDeptNameByIds(String deptIds) {
+        List<Long> deptIdList = StringUtils.splitTo(deptIds, Convert::toLong);
+        if (CollUtil.isEmpty(deptIdList)) {
+            return StringUtils.EMPTY;
+        }
+        
+        // 批量查询部门信息
+        List<SysDept> depts = baseMapper.selectBatchIds(deptIdList);
+        Map<Long, String> deptNameMap = new HashMap<>();
+        for (SysDept dept : depts) {
+            deptNameMap.put(dept.getDeptId(), dept.getDeptName());
+        }
+        
+        // 构建部门名称列表
         List<String> list = new ArrayList<>();
-        for (Long id : StringUtils.splitTo(deptIds, Convert::toLong)) {
-            SysDept dept = SpringUtils.getAopProxy(this).selectDeptById(id);
-            if (ObjectUtil.isNotNull(dept)) {
-                list.add(dept.getDeptName());
+        for (Long id : deptIdList) {
+            String deptName = deptNameMap.get(id);
+            if (StringUtils.isNotBlank(deptName)) {
+                list.add(deptName);
             }
         }
         return String.join(StringUtils.SEPARATOR, list);
@@ -203,10 +216,9 @@ public class SysDeptServiceImpl implements ISysDeptService, DeptService {
     @Override
     public void checkDeptDataScope(Long deptId) {
         if (!LoginHelper.isAdmin()) {
-            SysDept dept = new SysDept();
-            dept.setDeptId(deptId);
-            List<SysDept> depts = this.selectDeptList(dept);
-            if (CollUtil.isEmpty(depts)) {
+            // 直接查询指定的部门ID，而不是查询整个列表
+            SysDept dept = this.selectDeptById(deptId);
+            if (ObjectUtil.isNull(dept)) {
                 throw new ServiceException("没有权限访问部门数据！");
             }
         }

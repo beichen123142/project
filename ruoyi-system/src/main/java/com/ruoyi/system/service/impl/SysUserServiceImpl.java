@@ -23,6 +23,7 @@ import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StreamUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.redis.CacheUtils;
+import com.ruoyi.common.utils.redis.CachePenetrationGuard;
 import com.ruoyi.system.domain.SysPost;
 import com.ruoyi.system.domain.SysUserPost;
 import com.ruoyi.system.domain.SysUserRole;
@@ -30,7 +31,6 @@ import com.ruoyi.system.mapper.*;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -132,10 +132,12 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
      * @param userName 用户名
      * @return 用户对象信息
      */
-    @Cacheable(cacheNames = CacheNames.SYS_USER, key = "#userName")
     @Override
     public SysUser selectUserByUserName(String userName) {
-        return baseMapper.selectUserByUserName(userName);
+        return CachePenetrationGuard.getWithGuard(CacheNames.SYS_USER, userName, () -> {
+            SysUser user = baseMapper.selectUserByUserName(userName);
+            return user;
+        });
     }
 
     /**
@@ -144,10 +146,12 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
      * @param phonenumber 手机号
      * @return 用户对象信息
      */
-    @Cacheable(cacheNames = CacheNames.SYS_USER, key = "#phonenumber")
     @Override
     public SysUser selectUserByPhonenumber(String phonenumber) {
-        return baseMapper.selectUserByPhonenumber(phonenumber);
+        return CachePenetrationGuard.getWithGuard(CacheNames.SYS_USER, phonenumber, () -> {
+            SysUser user = baseMapper.selectUserByPhonenumber(phonenumber);
+            return user;
+        });
     }
 
     /**
@@ -156,10 +160,12 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
      * @param userId 用户ID
      * @return 用户对象信息
      */
-    @Cacheable(cacheNames = CacheNames.SYS_USER, key = "#userId")
     @Override
     public SysUser selectUserById(Long userId) {
-        return baseMapper.selectUserById(userId);
+        return CachePenetrationGuard.getWithGuard(CacheNames.SYS_USER, userId, () -> {
+            SysUser user = baseMapper.selectUserById(userId);
+            return user;
+        });
     }
 
     /**
