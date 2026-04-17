@@ -21,13 +21,13 @@ public class CacheSyncListener implements MessageListener<CacheSyncManager.Cache
             
             switch (message.getType()) {
                 case EVICT:
-                    // 清除单个缓存
-                    CacheUtils.evict(message.getCacheNames(), message.getKey());
+                    // 清除单个缓存，不发布同步消息，避免循环
+                    CacheUtils.evict(message.getCacheNames(), message.getKey(), false);
                     log.debug("执行缓存清除操作: {} - {}", message.getCacheNames(), message.getKey());
                     break;
                 case CLEAR:
-                    // 清空整个缓存组
-                    CacheUtils.clear(message.getCacheNames());
+                    // 清空整个缓存组，不发布同步消息，避免循环
+                    CacheUtils.clear(message.getCacheNames(), false);
                     log.debug("执行缓存清空操作: {}", message.getCacheNames());
                     break;
                 default:

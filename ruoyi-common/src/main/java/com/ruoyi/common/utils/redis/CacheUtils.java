@@ -64,9 +64,22 @@ public class CacheUtils {
      * @param key        缓存key
      */
     public static void evict(String cacheNames, Object key) {
+        evict(cacheNames, key, true);
+    }
+
+    /**
+     * 删除缓存值
+     *
+     * @param cacheNames 缓存组名称
+     * @param key        缓存key
+     * @param publish    是否发布同步消息
+     */
+    public static void evict(String cacheNames, Object key, boolean publish) {
         CACHE_MANAGER.getCache(cacheNames).evict(key);
         // 发布缓存同步消息
-        CacheSyncManager.publishCacheEvict(cacheNames, key);
+        if (publish) {
+            CacheSyncManager.publishCacheEvict(cacheNames, key);
+        }
     }
 
     /**
@@ -75,9 +88,21 @@ public class CacheUtils {
      * @param cacheNames 缓存组名称
      */
     public static void clear(String cacheNames) {
+        clear(cacheNames, true);
+    }
+
+    /**
+     * 清空缓存值
+     *
+     * @param cacheNames 缓存组名称
+     * @param publish    是否发布同步消息
+     */
+    public static void clear(String cacheNames, boolean publish) {
         CACHE_MANAGER.getCache(cacheNames).clear();
         // 发布缓存同步消息
-        CacheSyncManager.publishCacheClear(cacheNames);
+        if (publish) {
+            CacheSyncManager.publishCacheClear(cacheNames);
+        }
     }
 
     /**

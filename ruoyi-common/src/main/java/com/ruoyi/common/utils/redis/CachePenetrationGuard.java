@@ -63,6 +63,10 @@ public class CachePenetrationGuard {
         // 2. 从缓存获取数据
         T data = CacheUtils.get(cacheNames, key);
         if (data != null) {
+            // 检查是否是空值
+            if (isNullValue(data)) {
+                return null;
+            }
             return data;
         }
         
