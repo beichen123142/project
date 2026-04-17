@@ -22,6 +22,7 @@ import com.ruoyi.common.helper.DataBaseHelper;
 import com.ruoyi.common.helper.LoginHelper;
 import com.ruoyi.common.utils.StreamUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.redis.CacheUtils;
 import com.ruoyi.system.domain.SysPost;
 import com.ruoyi.system.domain.SysUserPost;
 import com.ruoyi.system.domain.SysUserRole;
@@ -82,12 +83,8 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
             .between(params.get("beginTime") != null && params.get("endTime") != null,
                 "u.create_time", params.get("beginTime"), params.get("endTime"))
             .and(ObjectUtil.isNotNull(user.getDeptId()), w -> {
-                List<SysDept> deptList = deptMapper.selectList(new LambdaQueryWrapper<SysDept>()
-                    .select(SysDept::getDeptId)
-                    .apply(DataBaseHelper.findInSet(user.getDeptId(), "ancestors")));
-                List<Long> ids = StreamUtils.toList(deptList, SysDept::getDeptId);
-                ids.add(user.getDeptId());
-                w.in("u.dept_id", ids);
+                // 直接使用数据库函数进行部门查询，避免内存中处理
+                w.apply("u.dept_id IN (SELECT dept_id FROM sys_dept WHERE FIND_IN_SET(" + user.getDeptId() + ", ancestors) OR dept_id = " + user.getDeptId() + ")");
             });
         return wrapper;
     }
@@ -135,6 +132,7 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
      * @param userName 用户名
      * @return 用户对象信息
      */
+    @Cacheable(cacheNames = CacheNames.SYS_USER, key = "#userName")
     @Override
     public SysUser selectUserByUserName(String userName) {
         return baseMapper.selectUserByUserName(userName);
@@ -146,6 +144,7 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
      * @param phonenumber 手机号
      * @return 用户对象信息
      */
+    @Cacheable(cacheNames = CacheNames.SYS_USER, key = "#phonenumber")
     @Override
     public SysUser selectUserByPhonenumber(String phonenumber) {
         return baseMapper.selectUserByPhonenumber(phonenumber);
@@ -157,6 +156,7 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
      * @param userId 用户ID
      * @return 用户对象信息
      */
+    @Cacheable(cacheNames = CacheNames.SYS_USER, key = "#userId")
     @Override
     public SysUser selectUserById(Long userId) {
         return baseMapper.selectUserById(userId);
@@ -252,10 +252,9 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
     @Override
     public void checkUserDataScope(Long userId) {
         if (!LoginHelper.isAdmin()) {
-            SysUser user = new SysUser();
-            user.setUserId(userId);
-            List<SysUser> users = this.selectUserList(user);
-            if (CollUtil.isEmpty(users)) {
+            // 直接查询指定用户，而不是查询整个列表
+            SysUser user = this.selectUserById(userId);
+            if (ObjectUtil.isNull(user)) {
                 throw new ServiceException("没有权限访问用户数据！");
             }
         }
@@ -302,15 +301,36 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
     @Transactional(rollbackFor = Exception.class)
     public int updateUser(SysUser user) {
         Long userId = user.getUserId();
-        // 删除用户与角色关联
-        userRoleMapper.delete(new LambdaQueryWrapper<SysUserRole>().eq(SysUserRole::getUserId, userId));
-        // 新增用户与角色管理
-        insertUserRole(user);
-        // 删除用户与岗位关联
-        userPostMapper.delete(new LambdaQueryWrapper<SysUserPost>().eq(SysUserPost::getUserId, userId));
-        // 新增用户与岗位管理
-        insertUserPost(user);
-        return baseMapper.updateById(user);
+        
+        // 只在角色有变化时才更新角色关联
+        if (ArrayUtil.isNotEmpty(user.getRoleIds())) {
+            // 删除用户与角色关联
+            userRoleMapper.delete(new LambdaQueryWrapper<SysUserRole>().eq(SysUserRole::getUserId, userId));
+            // 新增用户与角色管理
+            insertUserRole(user);
+        }
+        
+        // 只在岗位有变化时才更新岗位关联
+        if (ArrayUtil.isNotEmpty(user.getPostIds())) {
+            // 删除用户与岗位关联
+            userPostMapper.delete(new LambdaQueryWrapper<SysUserPost>().eq(SysUserPost::getUserId, userId));
+            // 新增用户与岗位管理
+            insertUserPost(user);
+        }
+        
+        int result = baseMapper.updateById(user);
+        
+        // 清除缓存
+        if (result > 0) {
+            // 清除用户信息缓存
+            CacheUtils.evict(CacheNames.SYS_USER, userId);
+            CacheUtils.evict(CacheNames.SYS_USER, user.getUserName());
+            if (StringUtils.isNotBlank(user.getPhonenumber())) {
+                CacheUtils.evict(CacheNames.SYS_USER, user.getPhonenumber());
+            }
+        }
+        
+        return result;
     }
 
     /**
@@ -460,18 +480,37 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
      * @return 结果
      */
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public int deleteUserByIds(Long[] userIds) {
+        // 先进行非数据库操作的检查
         for (Long userId : userIds) {
             checkUserAllowed(new SysUser(userId));
             checkUserDataScope(userId);
         }
+        
+        // 再执行数据库操作，缩小事务范围
+        return deleteUserByIdsInTransaction(userIds);
+    }
+    
+    /**
+     * 批量删除用户信息（事务内）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int deleteUserByIdsInTransaction(Long[] userIds) {
         List<Long> ids = Arrays.asList(userIds);
         // 删除用户与角色关联
         userRoleMapper.delete(new LambdaQueryWrapper<SysUserRole>().in(SysUserRole::getUserId, ids));
         // 删除用户与岗位表
         userPostMapper.delete(new LambdaQueryWrapper<SysUserPost>().in(SysUserPost::getUserId, ids));
-        return baseMapper.deleteBatchIds(ids);
+        int result = baseMapper.deleteBatchIds(ids);
+        
+        // 清除缓存
+        if (result > 0) {
+            for (Long userId : userIds) {
+                CacheUtils.evict(CacheNames.SYS_USER, userId);
+            }
+        }
+        
+        return result;
     }
 
     @Cacheable(cacheNames = CacheNames.SYS_USER_NAME, key = "#userId")
