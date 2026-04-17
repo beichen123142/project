@@ -1,6 +1,7 @@
 package com.ruoyi.common.utils.redis;
 
 import com.ruoyi.common.utils.spring.SpringUtils;
+import com.ruoyi.common.utils.redis.CacheStatisticsManager;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.redisson.api.RMap;
@@ -39,6 +40,9 @@ public class CacheUtils {
      */
     public static <T> T get(String cacheNames, Object key) {
         Cache.ValueWrapper wrapper = CACHE_MANAGER.getCache(cacheNames).get(key);
+        boolean hit = wrapper != null;
+        // 记录缓存访问
+        CacheStatisticsManager.recordAccess(cacheNames, hit);
         return wrapper != null ? (T) wrapper.get() : null;
     }
 
@@ -60,7 +64,22 @@ public class CacheUtils {
      * @param key        缓存key
      */
     public static void evict(String cacheNames, Object key) {
+        evict(cacheNames, key, true);
+    }
+
+    /**
+     * 删除缓存值
+     *
+     * @param cacheNames 缓存组名称
+     * @param key        缓存key
+     * @param publish    是否发布同步消息
+     */
+    public static void evict(String cacheNames, Object key, boolean publish) {
         CACHE_MANAGER.getCache(cacheNames).evict(key);
+        // 发布缓存同步消息
+        if (publish) {
+            CacheSyncManager.publishCacheEvict(cacheNames, key);
+        }
     }
 
     /**
@@ -69,7 +88,30 @@ public class CacheUtils {
      * @param cacheNames 缓存组名称
      */
     public static void clear(String cacheNames) {
+        clear(cacheNames, true);
+    }
+
+    /**
+     * 清空缓存值
+     *
+     * @param cacheNames 缓存组名称
+     * @param publish    是否发布同步消息
+     */
+    public static void clear(String cacheNames, boolean publish) {
         CACHE_MANAGER.getCache(cacheNames).clear();
+        // 发布缓存同步消息
+        if (publish) {
+            CacheSyncManager.publishCacheClear(cacheNames);
+        }
+    }
+
+    /**
+     * 获取所有缓存组名称
+     *
+     * @return 缓存组名称列表
+     */
+    public static java.util.Collection<String> getCacheNames() {
+        return CACHE_MANAGER.getCacheNames();
     }
 
 }

@@ -71,7 +71,11 @@ public class SysUserController extends BaseController {
     @SaCheckPermission("system:user:export")
     @PostMapping("/export")
     public void export(SysUser user, HttpServletResponse response) {
-        List<SysUser> list = userService.selectUserList(user);
+        // 使用分页查询，避免一次性加载所有数据
+        PageQuery pageQuery = new PageQuery();
+        pageQuery.setPageSize(1000); // 每次查询1000条
+        TableDataInfo<SysUser> pageInfo = userService.selectPageUserList(user, pageQuery);
+        List<SysUser> list = pageInfo.getRows();
         List<SysUserExportVo> listVo = BeanUtil.copyToList(list, SysUserExportVo.class);
         for (int i = 0; i < list.size(); i++) {
             SysDept dept = list.get(i).getDept();

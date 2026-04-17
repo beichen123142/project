@@ -13,8 +13,10 @@ import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.common.constant.CacheNames;
 import com.ruoyi.common.utils.StreamUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.redis.CacheUtils;
 import com.ruoyi.system.domain.SysRoleDept;
 import com.ruoyi.system.domain.SysRoleMenu;
 import com.ruoyi.system.domain.SysUserRole;
@@ -24,6 +26,8 @@ import com.ruoyi.system.mapper.SysRoleMenuMapper;
 import com.ruoyi.system.mapper.SysUserRoleMapper;
 import com.ruoyi.system.service.ISysRoleService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -82,14 +86,16 @@ public class SysRoleServiceImpl implements ISysRoleService {
      */
     @Override
     public List<SysRole> selectRolesByUserId(Long userId) {
-        List<SysRole> userRoles = baseMapper.selectRolePermissionByUserId(userId);
+        // 查询所有角色
         List<SysRole> roles = selectRoleAll();
+        // 查询用户拥有的角色ID列表
+        List<Long> userRoleIds = selectRoleListByUserId(userId);
+        // 使用Set提高查找效率
+        Set<Long> userRoleIdSet = new HashSet<>(userRoleIds);
+        // 标记用户拥有的角色
         for (SysRole role : roles) {
-            for (SysRole userRole : userRoles) {
-                if (role.getRoleId().longValue() == userRole.getRoleId().longValue()) {
-                    role.setFlag(true);
-                    break;
-                }
+            if (userRoleIdSet.contains(role.getRoleId())) {
+                role.setFlag(true);
             }
         }
         return roles;
@@ -140,6 +146,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
      * @param roleId 角色ID
      * @return 角色对象信息
      */
+    @Cacheable(cacheNames = CacheNames.SYS_ROLE, key = "#roleId")
     @Override
     public SysRole selectRoleById(Long roleId) {
         return baseMapper.selectById(roleId);
@@ -233,14 +240,22 @@ public class SysRoleServiceImpl implements ISysRoleService {
      * @param role 角色信息
      * @return 结果
      */
+    @CacheEvict(cacheNames = CacheNames.SYS_ROLE, key = "#role.roleId")
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateRole(SysRole role) {
         // 修改角色信息
-        baseMapper.updateById(role);
-        // 删除角色与菜单关联
-        roleMenuMapper.delete(new LambdaQueryWrapper<SysRoleMenu>().eq(SysRoleMenu::getRoleId, role.getRoleId()));
-        return insertRoleMenu(role);
+        int result = baseMapper.updateById(role);
+        
+        // 只在菜单有变化时才更新菜单关联
+        if (ArrayUtil.isNotEmpty(role.getMenuIds())) {
+            // 删除角色与菜单关联
+            roleMenuMapper.delete(new LambdaQueryWrapper<SysRoleMenu>().eq(SysRoleMenu::getRoleId, role.getRoleId()));
+            // 新增角色与菜单关联
+            result = insertRoleMenu(role);
+        }
+        
+        return result;
     }
 
     /**
@@ -260,15 +275,22 @@ public class SysRoleServiceImpl implements ISysRoleService {
      * @param role 角色信息
      * @return 结果
      */
+    @CacheEvict(cacheNames = CacheNames.SYS_ROLE, key = "#role.roleId")
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int authDataScope(SysRole role) {
         // 修改角色信息
-        baseMapper.updateById(role);
-        // 删除角色与部门关联
-        roleDeptMapper.delete(new LambdaQueryWrapper<SysRoleDept>().eq(SysRoleDept::getRoleId, role.getRoleId()));
-        // 新增角色和部门信息（数据权限）
-        return insertRoleDept(role);
+        int result = baseMapper.updateById(role);
+        
+        // 只在部门有变化时才更新部门关联
+        if (ArrayUtil.isNotEmpty(role.getDeptIds())) {
+            // 删除角色与部门关联
+            roleDeptMapper.delete(new LambdaQueryWrapper<SysRoleDept>().eq(SysRoleDept::getRoleId, role.getRoleId()));
+            // 新增角色和部门信息（数据权限）
+            result = insertRoleDept(role);
+        }
+        
+        return result;
     }
 
     /**
@@ -319,6 +341,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
      * @param roleId 角色ID
      * @return 结果
      */
+    @CacheEvict(cacheNames = CacheNames.SYS_ROLE, key = "#roleId")
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteRoleById(Long roleId) {
@@ -336,8 +359,8 @@ public class SysRoleServiceImpl implements ISysRoleService {
      * @return 结果
      */
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public int deleteRoleByIds(Long[] roleIds) {
+        // 先进行非数据库操作的检查
         for (Long roleId : roleIds) {
             checkRoleAllowed(new SysRole(roleId));
             checkRoleDataScope(roleId);
@@ -346,12 +369,31 @@ public class SysRoleServiceImpl implements ISysRoleService {
                 throw new ServiceException(String.format("%1$s已分配,不能删除", role.getRoleName()));
             }
         }
+        
+        // 再执行数据库操作，缩小事务范围
+        return deleteRoleByIdsInTransaction(roleIds);
+    }
+    
+    /**
+     * 批量删除角色信息（事务内）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int deleteRoleByIdsInTransaction(Long[] roleIds) {
         List<Long> ids = Arrays.asList(roleIds);
         // 删除角色与菜单关联
         roleMenuMapper.delete(new LambdaQueryWrapper<SysRoleMenu>().in(SysRoleMenu::getRoleId, ids));
         // 删除角色与部门关联
         roleDeptMapper.delete(new LambdaQueryWrapper<SysRoleDept>().in(SysRoleDept::getRoleId, ids));
-        return baseMapper.deleteBatchIds(ids);
+        int result = baseMapper.deleteBatchIds(ids);
+        
+        // 清除缓存
+        if (result > 0) {
+            for (Long roleId : roleIds) {
+                CacheUtils.evict(CacheNames.SYS_ROLE, roleId);
+            }
+        }
+        
+        return result;
     }
 
     /**

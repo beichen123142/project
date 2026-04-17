@@ -32,6 +32,9 @@ public class RedisConfig {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private CacheSyncListener cacheSyncListener;
+
     @Bean
     public RedissonAutoConfigurationCustomizer redissonCustomizer() {
         return config -> {
@@ -70,6 +73,15 @@ public class RedisConfig {
             }
             log.info("初始化 redis 配置");
         };
+    }
+
+    @Bean
+    public void registerCacheSyncListener() {
+        // 注册缓存同步监听器
+        org.redisson.api.RedissonClient redissonClient = SpringUtils.getBean(org.redisson.api.RedissonClient.class);
+        org.redisson.api.RTopic topic = redissonClient.getTopic("cache:sync:topic");
+        topic.addListener(CacheSyncManager.CacheSyncMessage.class, cacheSyncListener);
+        log.info("注册缓存同步监听器");
     }
 
     /**
