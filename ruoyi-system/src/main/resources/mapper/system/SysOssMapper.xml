@@ -18,7 +18,9 @@
         update sys_oss set pic_status = #{picStatus} where oss_id = #{ossId}
     </update>
     <select id="selectPic_0" resultMap="SysOssResult">
-        select pic_status from sys_oss where pic_status = 0
+        select oss_id, file_name, file_suffix, url, create_time, create_by, update_time, update_by, service, pic_status 
+        from sys_oss 
+        where pic_status = 0
     </select>
 </mapper>
 
