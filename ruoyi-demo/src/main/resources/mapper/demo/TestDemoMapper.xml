@@ -19,7 +19,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="delFlag" column="del_flag"/>
     </resultMap>
     <select id="customPageList" resultType="com.ruoyi.demo.domain.vo.TestDemoVo">
-        SELECT * FROM test_demo ${ew.customSqlSegment}
+        SELECT id, dept_id, user_id, order_num, test_key, value, version, create_time, create_by, update_time, update_by, del_flag 
+        FROM test_demo 
+        <where>
+            <if test="ew != null">
+                ${ew.sqlSegment}
+            </if>
+        </where>
     </select>
 
 
