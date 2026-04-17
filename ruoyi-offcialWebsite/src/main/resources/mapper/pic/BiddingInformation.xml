@@ -6,12 +6,11 @@
 
     <resultMap type="com.ruoyi.pict.domain.BiddingInformation" id="InformationResult">
         <result property="id" column="id"/>
-        <result property="newsColumn" column="news_column"/>
-        <result property="releaseCycle" column="release_cycle"/>
-        <result property="newsHeadlines" column="news_headlines"/>
-        <result property="releaseTime" column="release_time"/>
-        <result property="detailedInformation" column="detailed_information"/>
+        <result property="proName" column="pro_name"/>
+        <result property="proPurchaser" column="pro_purchaser"/>
+        <result property="enrollStart" column="enroll_start"/>
+        <result property="enrollEnd" column="enroll_end"/>
+        <result property="proStatus" column="pro_status"/>
     </resultMap>
-
 
 </mapper>
