@@ -23,36 +23,46 @@ public interface CacheNames {
     /**
      * 系统配置
      */
-    String SYS_CONFIG = "sys_config";
+    String SYS_CONFIG = "sys_config#1h#1h#1000";
 
     /**
      * 数据字典
      */
-    String SYS_DICT = "sys_dict";
+    String SYS_DICT = "sys_dict#1h#1h#1000";
 
     /**
      * 用户账户
      */
-    String SYS_USER_NAME = "sys_user_name#30d";
+    String SYS_USER_NAME = "sys_user_name#30d#30d#5000";
+
+    /**
+     * 用户信息
+     */
+    String SYS_USER = "sys_user#30d#30d#5000";
+
+    /**
+     * 角色信息
+     */
+    String SYS_ROLE = "sys_role#30d#30d#1000";
 
     /**
      * 部门
      */
-    String SYS_DEPT = "sys_dept#30d";
+    String SYS_DEPT = "sys_dept#30d#30d#1000";
 
     /**
      * OSS内容
      */
-    String SYS_OSS = "sys_oss#30d";
+    String SYS_OSS = "sys_oss#7d#7d#10000";
 
     /**
      * OSS配置
      */
-    String SYS_OSS_CONFIG = "sys_oss_config";
+    String SYS_OSS_CONFIG = "sys_oss_config#1h#1h#100";
 
     /**
      * 在线用户
      */
-    String ONLINE_TOKEN = "online_tokens";
+    String ONLINE_TOKEN = "online_tokens#30m#15m#10000";
 
 }

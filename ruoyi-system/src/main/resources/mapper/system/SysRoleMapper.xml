@@ -21,6 +21,21 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
+    <sql id="selectRoleBase">
+        select r.role_id,
+               r.role_name,
+               r.role_key,
+               r.role_sort,
+               r.data_scope,
+               r.menu_check_strictly,
+               r.dept_check_strictly,
+               r.status,
+               r.del_flag,
+               r.create_time,
+               r.remark
+        from sys_role r
+    </sql>
+
     <sql id="selectRoleVo">
         select distinct r.role_id,
                         r.role_name,
@@ -40,12 +55,12 @@
     </sql>
 
     <select id="selectPageRoleList" resultMap="SysRoleResult">
-        <include refid="selectRoleVo"/>
+        <include refid="selectRoleBase"/>
         ${ew.getCustomSqlSegment}
     </select>
 
     <select id="selectRoleList" resultMap="SysRoleResult">
-        <include refid="selectRoleVo"/>
+        <include refid="selectRoleBase"/>
         ${ew.getCustomSqlSegment}
     </select>
 
@@ -57,9 +72,8 @@
     <select id="selectRoleListByUserId" parameterType="Long" resultType="Long">
         select r.role_id
         from sys_role r
-                 left join sys_user_role sur on sur.role_id = r.role_id
-                 left join sys_user u on u.user_id = sur.user_id
-        where u.user_id = #{userId}
+                 inner join sys_user_role sur on sur.role_id = r.role_id
+        where sur.user_id = #{userId}
     </select>
 
     <select id="selectRolesByUserName" parameterType="String" resultMap="SysRoleResult">
