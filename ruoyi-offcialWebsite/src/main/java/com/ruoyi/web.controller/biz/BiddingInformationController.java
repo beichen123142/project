@@ -39,30 +39,30 @@ import java.util.List;
 @RequestMapping("/system/biddingInformation")
 public class BiddingInformationController extends BaseController {
 
-    private final IBiddingInformationService iSysBiddingInformationService;
+    private final IBiddingInformationService iBiddingInformationService;
 
     /**
-     * 查询【请填写功能名称】列表
+     * 查询招标信息列表
      */
     @SaCheckPermission("system:biddingInformation:list")
     @GetMapping("/list")
     public TableDataInfo<BiddingInformationVo> list(BiddingInformation bo, PageQuery pageQuery) {
-        return iSysBiddingInformationService.queryPageList(bo, pageQuery);
+        return iBiddingInformationService.queryPageList(bo, pageQuery);
     }
 
     /**
-     * 导出【请填写功能名称】列表
+     * 导出招标信息列表
      */
     @SaCheckPermission("system:biddingInformation:export")
-    @Log(title = "【请填写功能名称】", businessType = BusinessType.EXPORT)
+    @Log(title = "招标信息", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(BiddingInformation bo, HttpServletResponse response) {
-        List<BiddingInformationVo> list = iSysBiddingInformationService.queryList(bo);
-        ExcelUtil.exportExcel(list, "【请填写功能名称】", BiddingInformationVo.class, response);
+        List<BiddingInformationVo> list = iBiddingInformationService.queryList(bo);
+        ExcelUtil.exportExcel(list, "招标信息", BiddingInformationVo.class, response);
     }
 
     /**
-     * 获取【请填写功能名称】详细信息
+     * 获取招标信息详细信息
      *
      * @param id 主键
      */
@@ -70,42 +70,41 @@ public class BiddingInformationController extends BaseController {
     @GetMapping("/{id}")
     public R<BiddingInformationVo> getInfo(@NotNull(message = "主键不能为空")
                                               @PathVariable Integer id) {
-        return R.ok(iSysBiddingInformationService.queryById(id));
+        return R.ok(iBiddingInformationService.queryById(id));
     }
 
     /**
-     * 新增【请填写功能名称】
+     * 新增招标信息
      */
     @SaCheckPermission("system:biddingInformation:add")
-    @Log(title = "【请填写功能名称】", businessType = BusinessType.INSERT)
+    @Log(title = "招标信息", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
     public R<Void> add(@Validated(AddGroup.class) @RequestBody BiddingInformation bo) {
-        System.out.println("");
-        return toAjax(iSysBiddingInformationService.insertByBo(bo));
+        return toAjax(iBiddingInformationService.insertByBo(bo));
     }
 
     /**
-     * 修改【请填写功能名称】
+     * 修改招标信息
      */
     @SaCheckPermission("system:biddingInformation:edit")
-    @Log(title = "【请填写功能名称】", businessType = BusinessType.UPDATE)
+    @Log(title = "招标信息", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
     public R<Void> edit(@Validated(EditGroup.class) @RequestBody BiddingInformation bo) {
-        return toAjax(iSysBiddingInformationService.updateByBo(bo));
+        return toAjax(iBiddingInformationService.updateByBo(bo));
     }
 
     /**
-     * 删除【请填写功能名称】
+     * 删除招标信息
      *
      * @param ids 主键串
      */
     @SaCheckPermission("system:biddingInformation:remove")
-    @Log(title = "【请填写功能名称】", businessType = BusinessType.DELETE)
+    @Log(title = "招标信息", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
                           @PathVariable Integer[] ids) {
-        return toAjax(iSysBiddingInformationService.deleteWithValidByIds(Arrays.asList(ids), true));
+        return toAjax(iBiddingInformationService.deleteWithValidByIds(Arrays.asList(ids), true));
     }
 }
