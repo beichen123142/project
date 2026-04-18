@@ -73,57 +73,39 @@ export function selectDictLabel(datas, value) {
   if (value === undefined) {
     return "";
   }
-  var actions = [];
-  Object.keys(datas).some((key) => {
+  for (const key in datas) {
     if (datas[key].value == ('' + value)) {
-      actions.push(datas[key].label);
-      return true;
+      return datas[key].label;
     }
-  })
-  if (actions.length === 0) {
-    actions.push(value);
   }
-  return actions.join('');
+  return value;
 }
 
 // 回显数据字典（字符串、数组）
 export function selectDictLabels(datas, value, separator) {
-  if (value === undefined || value.length ===0) {
+  if (value === undefined || value.length === 0) {
     return "";
   }
-  if (Array.isArray(value)) {
-    value = value.join(",");
-  }
-  var actions = [];
-  var currentSeparator = undefined === separator ? "," : separator;
-  var temp = value.split(currentSeparator);
-  Object.keys(value.split(currentSeparator)).some((val) => {
-    var match = false;
-    Object.keys(datas).some((key) => {
-      if (datas[key].value == ('' + temp[val])) {
-        actions.push(datas[key].label + currentSeparator);
-        match = true;
+  const currentSeparator = separator || ",";
+  const values = Array.isArray(value) ? value : value.split(currentSeparator);
+  const labels = values.map(val => {
+    for (const key in datas) {
+      if (datas[key].value == ('' + val)) {
+        return datas[key].label;
       }
-    })
-    if (!match) {
-      actions.push(temp[val] + currentSeparator);
     }
-  })
-  return actions.join('').substring(0, actions.join('').length - 1);
+    return val;
+  });
+  return labels.join(currentSeparator);
 }
 
 // 字符串格式化(%s )
-export function sprintf(str) {
-  var args = arguments, flag = true, i = 1;
-  str = str.replace(/%s/g, function () {
-    var arg = args[i++];
-    if (typeof arg === 'undefined') {
-      flag = false;
-      return '';
-    }
-    return arg;
-  });
-  return flag ? str : '';
+export function sprintf(str, ...args) {
+  let result = str;
+  for (const arg of args) {
+    result = result.replace(/%s/, arg);
+  }
+  return result;
 }
 
 // 转换字符串，undefined,null等转化为""
@@ -136,15 +118,13 @@ export function parseStrEmpty(str) {
 
 // 数据合并
 export function mergeRecursive(source, target) {
-  for (var p in target) {
-    try {
-      if (target[p].constructor == Object) {
-        source[p] = mergeRecursive(source[p], target[p]);
+  for (const p in target) {
+    if (Object.prototype.hasOwnProperty.call(target, p)) {
+      if (target[p] && typeof target[p] === 'object') {
+        source[p] = mergeRecursive(source[p] || {}, target[p]);
       } else {
         source[p] = target[p];
       }
-    } catch (e) {
-      source[p] = target[p];
     }
   }
   return source;

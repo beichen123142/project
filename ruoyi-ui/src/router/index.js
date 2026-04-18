@@ -46,16 +46,7 @@ export const constantRoutes = [
     component: () => import('@/views/login'),
     hidden: true
   },
-  // {
-  //   path: '/lunbotu',
-  //   component: () => import('@/views/system/offcialWebsite/lunbotu'),
-  //   hidden: true
-  // },
-  {
-    path: '/register',
-    component: () => import('@/views/register'),
-    hidden: true
-  },
+
   {
     path: '/register',
     component: () => import('@/views/register'),
