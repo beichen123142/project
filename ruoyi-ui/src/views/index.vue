@@ -1,18 +1,17 @@
 <template>
-    <div id="building">
-        <div id="clock">
-            <clock :time="time"></clock>
-        </div>
+  <div id="building">
+    <div id="clock">
+      <clock :time="time" />
     </div>
+  </div>
 </template>
 
 <script>
-import Clock from 'vue-clock2';
+import Clock from 'vue-clock2'
 export default {
-    components: { Clock },
+  components: { Clock }
 }
 </script>
-
 
 <style>
 #building{
@@ -36,6 +35,6 @@ export default {
 	bottom: 0;
     font-size: 100px;
     color: rgb(0, 166, 255);
-    
+
   }
 </style>

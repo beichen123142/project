@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form v-show="showSearch" ref="queryForm" :model="queryParams" :inline="true" label-width="68px">
       <el-form-item label="图片名称" prop="originalName">
         <el-input
           v-model="queryParams.originalName"
@@ -30,7 +30,7 @@
           start-placeholder="开始日期"
           end-placeholder="结束日期"
           :default-time="['00:00:00', '23:59:59']"
-        ></el-date-picker>
+        />
       </el-form-item>
       <!-- <el-form-item label="上传人" prop="createBy">
         <el-input
@@ -45,7 +45,7 @@
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
-      
+
     </el-form>
 
     <el-row :gutter="10" class="mb8">
@@ -66,7 +66,6 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleImage"
-   
         >上传图片</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -77,7 +76,6 @@
           size="mini"
           :disabled="multiple"
           @click="handleDelete"
-  
         >删除</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -86,8 +84,7 @@
           plain
           size="mini"
           @click="handlePreviewListResource(!previewListResource)"
-        
-        >预览开关 : {{previewListResource ? "禁用" : "启用"}}</el-button>
+        >预览开关 : {{ previewListResource ? "禁用" : "启用" }}</el-button>
       </el-col>
       <!-- <el-col :span="1.5">
         <el-button
@@ -99,47 +96,54 @@
           v-hasPermi="['system:oss:list']"
         >配置管理</el-button>
       </el-col> -->
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table v-loading="loading" :data="ossList" @selection-change="handleSelectionChange"
-              :header-cell-class-name="handleHeaderClass"
-              @header-click="handleHeaderCLick"
-              v-if="showTable">
-              <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="对象存储主键" align="center" prop="ossId" v-if="false"/>
+    <el-table
+      v-if="showTable"
+      v-loading="loading"
+      :data="ossList"
+      :header-cell-class-name="handleHeaderClass"
+      @selection-change="handleSelectionChange"
+      @header-click="handleHeaderCLick"
+    >
+      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column v-if="false" label="对象存储主键" align="center" prop="ossId" />
       <!-- <el-table-column label="文件名" align="center" prop="fileName" /> -->
       <el-table-column label="图片名称" align="center" prop="originalName" />
       <el-table-column label="文件后缀" align="center" prop="fileSuffix" />
-      <el-table-column label="显示状态" align="center" >
-      <template slot-scope="scope">
-        <el-switch
-          v-model="scope.row.picStatus"
-          active-color="#13ce66"
-          inactive-color="#ff4949"
-          active-value="0"
-          inactive-value="1"
-          @change="StatusChange(scope.row,ossList)"
-          > 
-        </el-switch>
-      </template>
+      <el-table-column label="显示状态" align="center">
+        <template slot-scope="scope">
+          <el-switch
+            v-model="scope.row.picStatus"
+            active-color="#13ce66"
+            inactive-color="#ff4949"
+            active-value="0"
+            inactive-value="1"
+            @change="StatusChange(scope.row,ossList)"
+          />
+        </template>
       </el-table-column>
-    
-      
-      
-      
+
       <el-table-column label="文件展示" align="center" prop="url">
         <template slot-scope="scope">
           <ImagePreview
             v-if="previewListResource && checkFileSuffix(scope.row.fileSuffix)"
-            :width=100 :height=100
+            :width="100"
+            :height="100"
             :src="scope.row.url"
-            :preview-src-list="[scope.row.url]"/>
-          <span v-text="scope.row.url" v-if="!checkFileSuffix(scope.row.fileSuffix) || !previewListResource"></span>
+            :preview-src-list="[scope.row.url]"
+          />
+          <span v-if="!checkFileSuffix(scope.row.fileSuffix) || !previewListResource" v-text="scope.row.url" />
         </template>
       </el-table-column>
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180"
-                       sortable="custom">
+      <el-table-column
+        label="创建时间"
+        align="center"
+        prop="createTime"
+        width="180"
+        sortable="custom"
+      >
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
         </template>
@@ -152,14 +156,12 @@
             type="text"
             icon="el-icon-edit"
             @click="handleDownload(scope.row)"
-         
           >下载</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
-         
           >删除</el-button>
         </template>
       </el-table-column>
@@ -177,8 +179,8 @@
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="文件名">
-          <fileUpload v-model="form.file" v-if="type === 0"/>
-          <imageUpload v-model="form.file" v-if="type === 1"/>
+          <fileUpload v-if="type === 0" v-model="form.file" />
+          <imageUpload v-if="type === 1" v-model="form.file" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -190,9 +192,9 @@
 </template>
 
 <script>
-import { listOss, delOss, changePicStatus, selectPic_0} from "@/api/system/oss";
+import { listOss, delOss, changePicStatus, selectPic_0 } from '@/api/system/oss'
 export default {
-  name: "Oss",
+  name: 'Oss',
   data() {
     return {
       showTable: true,
@@ -217,7 +219,7 @@ export default {
       // 状态为0的数据
       picList: [],
       // 弹出层标题
-      title: "",
+      title: '',
       // 弹出层标题
       type: 0,
       // 是否显示弹出层
@@ -227,7 +229,7 @@ export default {
       // 创建时间时间范围
       daterangeCreateTime: [],
       // 默认排序
-      defaultSort: {prop: 'createTime', order: 'ascending'},
+      defaultSort: { prop: 'createTime', order: 'ascending' },
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -245,87 +247,86 @@ export default {
       // 表单校验
       rules: {
         file: [
-          { required: true, message: "文件不能为空", trigger: "blur" }
+          { required: true, message: '文件不能为空', trigger: 'blur' }
         ]
       }
-    };
+    }
   },
   created() {
-    this.getList();
+    this.getList()
   },
   methods: {
     /** 查询OSS对象存储列表 */
     getList() {
-      this.loading = true;
-      this.queryParams.params = {};
-      if (null != this.daterangeCreateTime && '' != this.daterangeCreateTime) {
-        this.queryParams.params["beginCreateTime"] = this.daterangeCreateTime[0];
-        this.queryParams.params["endCreateTime"] = this.daterangeCreateTime[1];
+      this.loading = true
+      this.queryParams.params = {}
+      if (this.daterangeCreateTime != null && this.daterangeCreateTime != '') {
+        this.queryParams.params['beginCreateTime'] = this.daterangeCreateTime[0]
+        this.queryParams.params['endCreateTime'] = this.daterangeCreateTime[1]
       }
-      this.getConfigKey("sys.oss.previewListResource").then(response => {
-        this.previewListResource = response.msg === undefined ? true : response.msg === 'true';
-      });
+      this.getConfigKey('sys.oss.previewListResource').then(response => {
+        this.previewListResource = response.msg === undefined ? true : response.msg === 'true'
+      })
       listOss(this.queryParams).then(response => {
-        this.ossList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-        this.showTable = true;
-      });
+        this.ossList = response.rows
+        this.total = response.total
+        this.loading = false
+        this.showTable = true
+      })
     },
 
-    //用户状态修改
-      StatusChange(row,ossList) {
-      let text = row.picStatus === "0" ? "启用" : "停用";
+    // 用户状态修改
+    StatusChange(row, ossList) {
+      const text = row.picStatus === '0' ? '启用' : '停用'
       this.$modal.confirm('"' + text + '""' + row.originalName + '"图片吗？').then(function() {
-        return changePicStatus(row.ossId, row.picStatus);
+        return changePicStatus(row.ossId, row.picStatus)
       }).then(() => {
-        this.$modal.msgSuccess(text + "成功");
+        this.$modal.msgSuccess(text + '成功')
       }).catch(function() {
-        row.picStatus = row.picStatus === "0" ? "1" : "0";
-      });
+        row.picStatus = row.picStatus === '0' ? '1' : '0'
+      })
     },
-
 
     checkFileSuffix(fileSuffix) {
-      let arr = ["png", "jpg", "jpeg"];
+      const arr = ['png', 'jpg', 'jpeg']
       return arr.some(type => {
-        return fileSuffix.indexOf(type) > -1;
-      });
+        return fileSuffix.indexOf(type) > -1
+      })
     },
     // 取消按钮
     cancel() {
-      this.open = false;
-      this.reset();
+      this.open = false
+      this.reset()
     },
     // 表单重置
     reset() {
       this.form = {
-        file: undefined,
-      };
-      this.resetForm("form");
+        file: undefined
+      }
+      this.resetForm('form')
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.showTable = false;
-      this.daterangeCreateTime = [];
-      this.resetForm("queryForm");
-      this.queryParams.orderByColumn = this.defaultSort.prop;
-      this.queryParams.isAsc = this.defaultSort.order;
-      this.handleQuery();
+      this.showTable = false
+      this.daterangeCreateTime = []
+      this.resetForm('queryForm')
+      this.queryParams.orderByColumn = this.defaultSort.prop
+      this.queryParams.isAsc = this.defaultSort.order
+      this.handleQuery()
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.ossId)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     // 设置列的排序为我们自定义的排序
-    handleHeaderClass({column}) {
+    handleHeaderClass({ column }) {
       column.order = column.multiOrder
     },
     // 点击表头进行排序
@@ -335,62 +336,62 @@ export default {
       }
       switch (column.multiOrder) {
         case 'descending':
-          column.multiOrder = 'ascending';
-          break;
+          column.multiOrder = 'ascending'
+          break
         case 'ascending':
-          column.multiOrder = '';
-          break;
+          column.multiOrder = ''
+          break
         default:
-          column.multiOrder = 'descending';
-          break;
+          column.multiOrder = 'descending'
+          break
       }
       this.handleOrderChange(column.property, column.multiOrder)
     },
     handleOrderChange(prop, order) {
-      let orderByArr = this.queryParams.orderByColumn ? this.queryParams.orderByColumn.split(",") : [];
-      let isAscArr = this.queryParams.isAsc ? this.queryParams.isAsc.split(",") : [];
-      let propIndex = orderByArr.indexOf(prop)
+      const orderByArr = this.queryParams.orderByColumn ? this.queryParams.orderByColumn.split(',') : []
+      const isAscArr = this.queryParams.isAsc ? this.queryParams.isAsc.split(',') : []
+      const propIndex = orderByArr.indexOf(prop)
       if (propIndex !== -1) {
         if (order) {
-          //排序里已存在 只修改排序
-          isAscArr[propIndex] = order;
+          // 排序里已存在 只修改排序
+          isAscArr[propIndex] = order
         } else {
-          //如果order为null 则删除排序字段和属性
-          isAscArr.splice(propIndex, 1);//删除排序
-          orderByArr.splice(propIndex, 1);//删除属性
+          // 如果order为null 则删除排序字段和属性
+          isAscArr.splice(propIndex, 1)// 删除排序
+          orderByArr.splice(propIndex, 1)// 删除属性
         }
       } else {
-        //排序里不存在则新增排序
-        orderByArr.push(prop);
-        isAscArr.push(order);
+        // 排序里不存在则新增排序
+        orderByArr.push(prop)
+        isAscArr.push(order)
       }
-      //合并排序
-      this.queryParams.orderByColumn = orderByArr.join(",");
-      this.queryParams.isAsc = isAscArr.join(",");
-      this.getList();
+      // 合并排序
+      this.queryParams.orderByColumn = orderByArr.join(',')
+      this.queryParams.isAsc = isAscArr.join(',')
+      this.getList()
     },
     /** 任务日志列表查询 */
     handleOssConfig() {
-      this.$router.push({ path: '/system/oss-config/index'})
+      this.$router.push({ path: '/system/oss-config/index' })
     },
     /** 文件按钮操作 */
     handleFile() {
-      this.reset();
-      this.open = true;
-      this.title = "上传文件";
-      this.type = 0;
+      this.reset()
+      this.open = true
+      this.title = '上传文件'
+      this.type = 0
     },
     /** 图片按钮操作 */
     handleImage() {
-      this.reset();
-      this.open = true;
-      this.title = "上传图片";
-      this.type = 1;
+      this.reset()
+      this.open = true
+      this.title = '上传图片'
+      this.type = 1
     },
     /** 提交按钮 */
     submitForm() {
-      this.open = false;
-      this.getList();
+      this.open = false
+      this.getList()
     },
     /** 下载按钮操作 */
     handleDownload(row) {
@@ -398,30 +399,30 @@ export default {
     },
     /** 删除按钮操作 */
     handleDelete(row) {
-      const ossIds = row.ossId || this.ids;
+      const ossIds = row.ossId || this.ids
       this.$modal.confirm('是否确认删除OSS对象存储编号为"' + ossIds + '"的数据项?').then(() => {
-        this.loading = true;
-        return delOss(ossIds);
+        this.loading = true
+        return delOss(ossIds)
       }).then(() => {
-        this.loading = false;
-        this.getList();
-        this.$modal.msgSuccess("删除成功");
+        this.loading = false
+        this.getList()
+        this.$modal.msgSuccess('删除成功')
       }).finally(() => {
-        this.loading = false;
-      });
+        this.loading = false
+      })
     },
     // 预览列表图片状态修改
     handlePreviewListResource(previewListResource) {
-      let text = previewListResource ? "启用" : "停用";
+      const text = previewListResource ? '启用' : '停用'
       this.$modal.confirm('确认要"' + text + '""预览列表图片"配置吗?').then(() => {
-        return this.updateConfigByKey("sys.oss.previewListResource", previewListResource);
+        return this.updateConfigByKey('sys.oss.previewListResource', previewListResource)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess(text + "成功");
+        this.$modal.msgSuccess(text + '成功')
       }).catch(() => {
-        this.previewListResource = previewListResource !== true;
+        this.previewListResource = previewListResource !== true
       })
     }
   }
-};
+}
 </script>

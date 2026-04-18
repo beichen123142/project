@@ -34,7 +34,7 @@
           <svg-icon slot="prefix" icon-class="email" class="el-input__icon input-icon" />
         </el-input>
       </el-form-item>
-      <el-form-item prop="code" v-if="captchaEnabled">
+      <el-form-item v-if="captchaEnabled" prop="code">
         <el-input
           v-model="registerForm.code"
           auto-complete="off"
@@ -51,11 +51,14 @@
         <!-- <div class="register-code">
           <el-button round @click="sendYzm">发送验证码</el-button>
         </div> -->
-        <el-button v-bind:class="{grey:isGrey,blue:!isGrey}" 
-            v-bind:disabled="dis" type="primary" 
-            @click="sendYzm">
-            <span v-if="show">发送验证码</span>
-            <span v-else>重新发送({{count}}s)</span>
+        <el-button
+          :class="{grey:isGrey,blue:!isGrey}"
+          :disabled="dis"
+          type="primary"
+          @click="sendYzm"
+        >
+          <span v-if="show">发送验证码</span>
+          <span v-else>重新发送({{ count }}s)</span>
         </el-button>
 
       </el-form-item>
@@ -79,156 +82,155 @@
 </template>
 
 <script>
-import { getCodeImg, register,getCodeSms } from "@/api/login";
+import { getCodeImg, register, getCodeSms } from '@/api/login'
 
 export default {
-  name: "Register",
+  name: 'Register',
   data() {
     const equalToPassword = (rule, value, callback) => {
       if (this.registerForm.password !== value) {
-        callback(new Error("两次输入的密码不一致"));
+        callback(new Error('两次输入的密码不一致'))
       } else {
-        callback();
+        callback()
       }
-    };
+    }
     return {
-      codeUrl: "",
+      codeUrl: '',
       registerForm: {
-        username: "",
-        password: "",
-        confirmPassword: "",
-        code: "",
-        uuid: "",
-        email: "",
-        userType: "sys_user"
+        username: '',
+        password: '',
+        confirmPassword: '',
+        code: '',
+        uuid: '',
+        email: '',
+        userType: 'sys_user'
       },
-      //验证码按钮:
+      // 验证码按钮:
       dis: false,
       show: true,
-      isGrey: false, //按钮样式
-      timer: null, //设置计时器,
-      count: "",
+      isGrey: false, // 按钮样式
+      timer: null, // 设置计时器,
+      count: '',
 
       yzm: {
-        to: "",
-        subject: "验证码",
-        text: "",
+        to: '',
+        subject: '验证码',
+        text: ''
       },
       registerRules: {
         username: [
-          { required: true, trigger: "blur", message: "请输入您的账号" },
+          { required: true, trigger: 'blur', message: '请输入您的账号' },
           { min: 2, max: 20, message: '用户账号长度必须介于 2 和 20 之间', trigger: 'blur' }
         ],
         password: [
-          { required: true, trigger: "blur", message: "请输入您的密码" },
+          { required: true, trigger: 'blur', message: '请输入您的密码' },
           { min: 5, max: 20, message: '用户密码长度必须介于 5 和 20 之间', trigger: 'blur' }
         ],
         confirmPassword: [
-          { required: true, trigger: "blur", message: "请再次输入您的密码" },
-          { required: true, validator: equalToPassword, trigger: "blur" }
+          { required: true, trigger: 'blur', message: '请再次输入您的密码' },
+          { required: true, validator: equalToPassword, trigger: 'blur' }
         ],
-        email: [{ required: true, trigger: "change", message: "请输入邮箱" }],
-        code: [{ required: true, trigger: "change", message: "请输入验证码" }]
+        email: [{ required: true, trigger: 'change', message: '请输入邮箱' }],
+        code: [{ required: true, trigger: 'change', message: '请输入验证码' }]
       },
       loading: false,
       captchaEnabled: true
-    };
+    }
   },
   created() {
     // this.getCode();
   },
   methods: {
     dakai() {
-        this.$message({
-          showClose: true,
-          message: '验证码发送成功，请注意查收！',
-          type: 'success'
-        });
-      },
-      jinggao() {
-        this.$message({
-          showClose: true,
-          message: '邮箱格式不正确！！',
-          type: 'warning'
-        });
-      },
+      this.$message({
+        showClose: true,
+        message: '验证码发送成功，请注意查收！',
+        type: 'success'
+      })
+    },
+    jinggao() {
+      this.$message({
+        showClose: true,
+        message: '邮箱格式不正确！！',
+        type: 'warning'
+      })
+    },
 
     getCode() {
-      this.sendYzm;
-      let TIME_COUNT = 60;
+      this.sendYzm
+      const TIME_COUNT = 60
       if (!this.timer) {
-        this.count = TIME_COUNT;
-        this.isGrey = true;
-        this.show = false;
-        this.dis = true;
+        this.count = TIME_COUNT
+        this.isGrey = true
+        this.show = false
+        this.dis = true
         this.timer = setInterval(() => {
-          if (this.count > 0 && this.count <= TIME_COUNT) { 
-            this.count--;
+          if (this.count > 0 && this.count <= TIME_COUNT) {
+            this.count--
           } else {
-            this.dis = false;
-            this.isGrey = false;
-            this.show = true;
-            clearInterval(this.timer);
-            this.timer = null;
+            this.dis = false
+            this.isGrey = false
+            this.show = true
+            clearInterval(this.timer)
+            this.timer = null
           }
-        }, 1000);
+        }, 1000)
       }
     },
     sendYzm() {
-      this.yzm.to = this.registerForm.email;
+      this.yzm.to = this.registerForm.email
       if (this.isValidEmail(this.yzm.to)) {
-         this.yzm.text = this.generateVerificationCode();
-         this.dakai();
-         this.getCode();
-         getCodeSms(this.yzm).then(res => {
-         })
+        this.yzm.text = this.generateVerificationCode()
+        this.dakai()
+        this.getCode()
+        getCodeSms(this.yzm).then(res => {
+        })
       } else {
-        this.jinggao();
+        this.jinggao()
       }
     },
     isValidEmail(email) {
       // 定义验证邮箱的正则表达式
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      return emailRegex.test(email);
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      return emailRegex.test(email)
     },
     generateVerificationCode() {
-      var code = "";
+      var code = ''
       for (var i = 0; i < 6; i++) {
-        code += Math.floor(Math.random() * 10);
+        code += Math.floor(Math.random() * 10)
       }
-      return code;
+      return code
     },
 
     handleRegister() {
       this.$refs.registerForm.validate(valid => {
         if (valid) {
-          if (this.registerForm.code == this.yzm.text){
-          this.loading = true;
-          let registerForm = this.registerForm;
-          registerForm.userType = "sys_user"
-          register(registerForm).then(res => {
-            const username = this.registerForm.username;
-            this.$alert("<font color='red'>恭喜你，您的账号 " + username + " 注册成功！</font>", '系统提示', {
-              dangerouslyUseHTMLString: true,
-              type: 'success'
-            }).then(() => {
-              this.$router.push("/login");
-            }).catch(() => {});
-          }).catch(() => {
-            this.loading = false;
-            if (this.captchaEnabled) {
-              this.getCode();
-            }
-          })
-        }else{
-          alert("验证码不匹配！")
+          if (this.registerForm.code == this.yzm.text) {
+            this.loading = true
+            const registerForm = this.registerForm
+            registerForm.userType = 'sys_user'
+            register(registerForm).then(res => {
+              const username = this.registerForm.username
+              this.$alert("<font color='red'>恭喜你，您的账号 " + username + ' 注册成功！</font>', '系统提示', {
+                dangerouslyUseHTMLString: true,
+                type: 'success'
+              }).then(() => {
+                this.$router.push('/login')
+              }).catch(() => {})
+            }).catch(() => {
+              this.loading = false
+              if (this.captchaEnabled) {
+                this.getCode()
+              }
+            })
+          } else {
+            alert('验证码不匹配！')
+          }
         }
-      }
-
-      });
+      })
     }
-  },
-};
+  }
+}
 </script>
 
 <style rel="stylesheet/scss" lang="scss">
