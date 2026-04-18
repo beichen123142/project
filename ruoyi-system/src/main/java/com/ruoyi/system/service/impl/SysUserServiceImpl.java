@@ -9,19 +9,25 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import cn.dev33.satoken.stp.StpUtil;
+import com.ruoyi.common.constant.CacheConstants;
 import com.ruoyi.common.constant.CacheNames;
 import com.ruoyi.common.constant.UserConstants;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.service.UserService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.helper.DataBaseHelper;
 import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.common.service.PermissionService;
+import com.ruoyi.common.utils.QueryWrapperUtils;
 import com.ruoyi.common.utils.StreamUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.Threads;
 import com.ruoyi.system.domain.SysPost;
 import com.ruoyi.system.domain.SysUserPost;
 import com.ruoyi.system.domain.SysUserRole;
@@ -72,15 +78,12 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
     }
 
     private Wrapper<SysUser> buildQueryWrapper(SysUser user) {
-        Map<String, Object> params = user.getParams();
-        QueryWrapper<SysUser> wrapper = Wrappers.query();
+        QueryWrapper<SysUser> wrapper = QueryWrapperUtils.buildBaseQueryWrapper(user, "u");
         wrapper.eq("u.del_flag", UserConstants.USER_NORMAL)
             .eq(ObjectUtil.isNotNull(user.getUserId()), "u.user_id", user.getUserId())
             .like(StringUtils.isNotBlank(user.getUserName()), "u.user_name", user.getUserName())
             .eq(StringUtils.isNotBlank(user.getStatus()), "u.status", user.getStatus())
             .like(StringUtils.isNotBlank(user.getPhonenumber()), "u.phonenumber", user.getPhonenumber())
-            .between(params.get("beginTime") != null && params.get("endTime") != null,
-                "u.create_time", params.get("beginTime"), params.get("endTime"))
             .and(ObjectUtil.isNotNull(user.getDeptId()), w -> {
                 List<SysDept> deptList = deptMapper.selectList(new LambdaQueryWrapper<SysDept>()
                     .select(SysDept::getDeptId)
@@ -239,9 +242,7 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
      */
     @Override
     public void checkUserAllowed(SysUser user) {
-        if (ObjectUtil.isNotNull(user.getUserId()) && user.isAdmin()) {
-            throw new ServiceException("不允许操作超级管理员用户");
-        }
+        PermissionService.checkUserAllowed(user);
     }
 
     /**
@@ -251,14 +252,7 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
      */
     @Override
     public void checkUserDataScope(Long userId) {
-        if (!LoginHelper.isAdmin()) {
-            SysUser user = new SysUser();
-            user.setUserId(userId);
-            List<SysUser> users = this.selectUserList(user);
-            if (CollUtil.isEmpty(users)) {
-                throw new ServiceException("没有权限访问用户数据！");
-            }
-        }
+        PermissionService.checkUserDataScope(userId, this);
     }
 
     /**
@@ -480,6 +474,49 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
         SysUser sysUser = baseMapper.selectOne(new LambdaQueryWrapper<SysUser>()
             .select(SysUser::getUserName).eq(SysUser::getUserId, userId));
         return ObjectUtil.isNull(sysUser) ? null : sysUser.getUserName();
+    }
+
+    /**
+     * 处理用户角色变更，登出该用户的所有在线会话
+     *
+     * @param userId 用户ID
+     */
+    @Override
+    public void handleUserRoleChange(Long userId) {
+        // 使用线程池处理用户登出，避免阻塞主线程
+        Threads.runAsync(() -> {
+            try {
+                // 获取所有在线用户的token
+                List<String> keys = StpUtil.searchTokenValue("", 0, -1, false);
+                if (CollUtil.isEmpty(keys)) {
+                    return;
+                }
+                
+                // 遍历所有在线用户，登出指定用户的会话
+                for (String key : keys) {
+                    try {
+                        String token = key.replace(CacheConstants.LOGIN_TOKEN_KEY, "");
+                        // 如果已经过期则跳过
+                        if (StpUtil.stpLogic.getTokenActivityTimeoutByToken(token) < -1) {
+                            continue;
+                        }
+                        
+                        // 获取登录用户信息
+                        LoginUser loginUser = LoginHelper.getLoginUser(token);
+                        if (loginUser != null && loginUser.getUserId() != null && loginUser.getUserId().equals(userId)) {
+                            // 登出用户
+                            StpUtil.logoutByTokenValue(token);
+                        }
+                    } catch (Exception e) {
+                        // 记录异常，但继续处理其他用户
+                        log.error("处理用户登出时发生异常: {}", e.getMessage(), e);
+                    }
+                }
+            } catch (Exception e) {
+                // 记录异常，不影响用户角色变更操作
+                log.error("处理用户角色变更时发生异常: {}", e.getMessage(), e);
+            }
+        });
     }
 
 }

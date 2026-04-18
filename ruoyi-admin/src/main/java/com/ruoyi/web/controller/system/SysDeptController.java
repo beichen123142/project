@@ -95,7 +95,12 @@ public class SysDeptController extends BaseController {
             && deptService.selectNormalChildrenDeptById(deptId) > 0) {
             return R.fail("该部门包含未停用的子部门！");
         }
-        return toAjax(deptService.updateDept(dept));
+        int result = deptService.updateDept(dept);
+        if (result > 0) {
+            // 处理部门变更，确保相关用户的权限及时更新
+            deptService.handleDeptChange(deptId);
+        }
+        return toAjax(result);
     }
 
     /**

@@ -7,14 +7,20 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import cn.dev33.satoken.stp.StpUtil;
+import com.ruoyi.common.constant.CacheConstants;
 import com.ruoyi.common.constant.UserConstants;
 import com.ruoyi.common.core.domain.PageQuery;
 import com.ruoyi.common.core.domain.entity.SysRole;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.common.service.PermissionService;
+import com.ruoyi.common.utils.QueryWrapperUtils;
 import com.ruoyi.common.utils.StreamUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.Threads;
 import com.ruoyi.system.domain.SysRoleDept;
 import com.ruoyi.system.domain.SysRoleMenu;
 import com.ruoyi.system.domain.SysUserRole;
@@ -61,15 +67,12 @@ public class SysRoleServiceImpl implements ISysRoleService {
     }
 
     private Wrapper<SysRole> buildQueryWrapper(SysRole role) {
-        Map<String, Object> params = role.getParams();
-        QueryWrapper<SysRole> wrapper = Wrappers.query();
+        QueryWrapper<SysRole> wrapper = QueryWrapperUtils.buildBaseQueryWrapper(role, "r");
         wrapper.eq("r.del_flag", UserConstants.ROLE_NORMAL)
             .eq(ObjectUtil.isNotNull(role.getRoleId()), "r.role_id", role.getRoleId())
             .like(StringUtils.isNotBlank(role.getRoleName()), "r.role_name", role.getRoleName())
             .eq(StringUtils.isNotBlank(role.getStatus()), "r.status", role.getStatus())
             .like(StringUtils.isNotBlank(role.getRoleKey()), "r.role_key", role.getRoleKey())
-            .between(params.get("beginTime") != null && params.get("endTime") != null,
-                "r.create_time", params.get("beginTime"), params.get("endTime"))
             .orderByAsc("r.role_sort");
         return wrapper;
     }
@@ -180,9 +183,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
      */
     @Override
     public void checkRoleAllowed(SysRole role) {
-        if (ObjectUtil.isNotNull(role.getRoleId()) && role.isAdmin()) {
-            throw new ServiceException("不允许操作超级管理员角色");
-        }
+        PermissionService.checkRoleAllowed(role);
     }
 
     /**
@@ -192,14 +193,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
      */
     @Override
     public void checkRoleDataScope(Long roleId) {
-        if (!LoginHelper.isAdmin()) {
-            SysRole role = new SysRole();
-            role.setRoleId(roleId);
-            List<SysRole> roles = this.selectRoleList(role);
-            if (CollUtil.isEmpty(roles)) {
-                throw new ServiceException("没有权限访问角色数据！");
-            }
-        }
+        PermissionService.checkRoleDataScope(roleId, this);
     }
 
     /**
@@ -406,5 +400,53 @@ public class SysRoleServiceImpl implements ISysRoleService {
     @Override
     public int insertDefaultRole(String userName) {
         return userRoleMapper.insertDefaultRole(userName);
+    }
+
+    /**
+     * 处理角色变更，登出关联该角色的在线用户
+     *
+     * @param roleId 角色ID
+     */
+    @Override
+    public void handleRoleChange(Long roleId) {
+        // 使用线程池处理用户登出，避免阻塞主线程
+        Threads.runAsync(() -> {
+            try {
+                // 获取所有在线用户的token
+                List<String> keys = StpUtil.searchTokenValue("", 0, -1, false);
+                if (CollUtil.isEmpty(keys)) {
+                    return;
+                }
+                
+                // 遍历所有在线用户，登出关联该角色的用户
+                for (String key : keys) {
+                    try {
+                        String token = key.replace(CacheConstants.LOGIN_TOKEN_KEY, "");
+                        // 如果已经过期则跳过
+                        if (StpUtil.stpLogic.getTokenActivityTimeoutByToken(token) < -1) {
+                            continue;
+                        }
+                        
+                        // 获取登录用户信息
+                        LoginUser loginUser = LoginHelper.getLoginUser(token);
+                        if (loginUser != null && loginUser.getRoles() != null) {
+                            // 检查用户是否关联了该角色
+                            boolean hasRole = loginUser.getRoles().stream()
+                                    .anyMatch(r -> r.getRoleId() != null && r.getRoleId().equals(roleId));
+                            if (hasRole) {
+                                // 登出用户
+                                StpUtil.logoutByTokenValue(token);
+                            }
+                        }
+                    } catch (Exception e) {
+                        // 记录异常，但继续处理其他用户
+                        log.error("处理用户登出时发生异常: {}", e.getMessage(), e);
+                    }
+                }
+            } catch (Exception e) {
+                // 记录异常，不影响角色修改操作
+                log.error("处理角色变更时发生异常: {}", e.getMessage(), e);
+            }
+        });
     }
 }

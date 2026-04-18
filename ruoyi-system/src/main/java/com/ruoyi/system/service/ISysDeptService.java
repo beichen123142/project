@@ -113,4 +113,12 @@ public interface ISysDeptService {
      * @return 结果
      */
     int deleteDeptById(Long deptId);
+
+    /**
+     * 处理部门变更，登出该部门及子部门用户的所有在线会话
+     *
+     * @param deptId 部门ID
+     */
+    void handleDeptChange(Long deptId);
+
 }

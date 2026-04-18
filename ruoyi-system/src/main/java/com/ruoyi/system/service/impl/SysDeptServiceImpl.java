@@ -6,16 +6,22 @@ import cn.hutool.core.lang.tree.Tree;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import cn.dev33.satoken.stp.StpUtil;
+import com.ruoyi.common.constant.CacheConstants;
 import com.ruoyi.common.constant.CacheNames;
 import com.ruoyi.common.constant.UserConstants;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.service.DeptService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.helper.DataBaseHelper;
 import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.common.service.PermissionService;
+import com.ruoyi.common.utils.StreamUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.Threads;
 import com.ruoyi.common.utils.TreeBuildUtils;
 import com.ruoyi.common.utils.redis.CacheUtils;
 import com.ruoyi.common.utils.spring.SpringUtils;
@@ -202,14 +208,7 @@ public class SysDeptServiceImpl implements ISysDeptService, DeptService {
      */
     @Override
     public void checkDeptDataScope(Long deptId) {
-        if (!LoginHelper.isAdmin()) {
-            SysDept dept = new SysDept();
-            dept.setDeptId(deptId);
-            List<SysDept> depts = this.selectDeptList(dept);
-            if (CollUtil.isEmpty(depts)) {
-                throw new ServiceException("没有权限访问部门数据！");
-            }
-        }
+        PermissionService.checkDeptDataScope(deptId, this);
     }
 
     /**
@@ -302,6 +301,59 @@ public class SysDeptServiceImpl implements ISysDeptService, DeptService {
     @Override
     public int deleteDeptById(Long deptId) {
         return baseMapper.deleteById(deptId);
+    }
+
+    /**
+     * 处理部门变更，登出该部门及子部门用户的所有在线会话
+     *
+     * @param deptId 部门ID
+     */
+    @Override
+    public void handleDeptChange(Long deptId) {
+        // 使用线程池处理用户登出，避免阻塞主线程
+        Threads.runAsync(() -> {
+            try {
+                // 获取该部门及所有子部门的ID
+                List<Long> deptIds = new ArrayList<>();
+                deptIds.add(deptId);
+                // 获取子部门ID
+                List<SysDept> childDepts = baseMapper.selectList(new LambdaQueryWrapper<SysDept>()
+                        .apply(DataBaseHelper.findInSet(deptId, "ancestors")));
+                if (CollUtil.isNotEmpty(childDepts)) {
+                    deptIds.addAll(StreamUtils.toList(childDepts, SysDept::getDeptId));
+                }
+                
+                // 获取所有在线用户的token
+                List<String> keys = StpUtil.searchTokenValue("", 0, -1, false);
+                if (CollUtil.isEmpty(keys)) {
+                    return;
+                }
+                
+                // 遍历所有在线用户，登出该部门及子部门的用户
+                for (String key : keys) {
+                    try {
+                        String token = key.replace(CacheConstants.LOGIN_TOKEN_KEY, "");
+                        // 如果已经过期则跳过
+                        if (StpUtil.stpLogic.getTokenActivityTimeoutByToken(token) < -1) {
+                            continue;
+                        }
+                        
+                        // 获取登录用户信息
+                        LoginUser loginUser = LoginHelper.getLoginUser(token);
+                        if (loginUser != null && loginUser.getDeptId() != null && deptIds.contains(loginUser.getDeptId())) {
+                            // 登出用户
+                            StpUtil.logoutByTokenValue(token);
+                        }
+                    } catch (Exception e) {
+                        // 记录异常，但继续处理其他用户
+                        log.error("处理用户登出时发生异常: {}", e.getMessage(), e);
+                    }
+                }
+            } catch (Exception e) {
+                // 记录异常，不影响部门修改操作
+                log.error("处理部门变更时发生异常: {}", e.getMessage(), e);
+            }
+        });
     }
 
 }

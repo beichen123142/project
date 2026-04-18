@@ -233,6 +233,8 @@ public class SysUserController extends BaseController {
     public R<Void> insertAuthRole(Long userId, Long[] roleIds) {
         userService.checkUserDataScope(userId);
         userService.insertUserAuth(userId, roleIds);
+        // 处理用户角色变更，确保用户权限及时更新
+        userService.handleUserRoleChange(userId);
         return R.ok();
     }
 
