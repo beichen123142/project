@@ -23,7 +23,7 @@ export function register(data) {
   return request({
     url: '/register',
     headers: {
-      isToken: "false"
+      isToken: 'false'
     },
     method: 'post',
     data: data
@@ -51,7 +51,7 @@ export function getCodeImg() {
   return request({
     url: '/captchaImage',
     headers: {
-      isToken: "false"
+      isToken: 'false'
     },
     method: 'get',
     timeout: 90000

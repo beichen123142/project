@@ -6,20 +6,20 @@
 </template>
 
 <script>
-import ThemePicker from "@/components/ThemePicker";
-import BusinessImage from "@/components/ImageBusiness";
+import ThemePicker from '@/components/ThemePicker'
+import BusinessImage from '@/components/ImageBusiness'
 export default {
-  name: "App",
-  components: { BusinessImage,ThemePicker },
-    metaInfo() {
-        return {
-            title: this.$store.state.settings.dynamicTitle && this.$store.state.settings.title,
-            titleTemplate: title => {
-                return title ? `${title} - ${process.env.VUE_APP_TITLE}` : process.env.VUE_APP_TITLE
-            }
-        }
+  name: 'App',
+  components: { BusinessImage, ThemePicker },
+  metaInfo() {
+    return {
+      title: this.$store.state.settings.dynamicTitle && this.$store.state.settings.title,
+      titleTemplate: title => {
+        return title ? `${title} - ${process.env.VUE_APP_TITLE}` : process.env.VUE_APP_TITLE
+      }
     }
-};
+  }
+}
 </script>
 <style scoped>
 #app .theme-picker {
