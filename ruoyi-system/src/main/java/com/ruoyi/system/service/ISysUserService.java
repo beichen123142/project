@@ -208,4 +208,11 @@ public interface ISysUserService {
      */
     int deleteUserByIds(Long[] userIds);
 
+    /**
+     * 处理用户角色变更，登出该用户的所有在线会话
+     *
+     * @param userId 用户ID
+     */
+    void handleUserRoleChange(Long userId);
+
 }

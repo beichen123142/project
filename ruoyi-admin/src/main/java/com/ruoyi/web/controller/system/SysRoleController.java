@@ -114,34 +114,9 @@ public class SysRoleController extends BaseController {
         }
 
         if (roleService.updateRole(role) > 0) {
-            // 优化：使用异步方式处理用户登出，避免阻塞主线程
+            // 优化：使用线程池处理用户登出，避免阻塞主线程
             // 这样可以确保所有关联该角色的用户都能及时更新权限，同时避免性能问题
-            Threads.runAsync(() -> {
-                try {
-                    List<String> keys = StpUtil.searchTokenValue("", 0, -1, false);
-                    if (CollUtil.isEmpty(keys)) {
-                        return;
-                    }
-                    // 遍历所有在线用户，登出关联该角色的用户
-                    keys.parallelStream().forEach(key -> {
-                        String token = key.replace(CacheConstants.LOGIN_TOKEN_KEY, "");
-                        // 如果已经过期则跳过
-                        if (StpUtil.stpLogic.getTokenActivityTimeoutByToken(token) < -1) {
-                            return;
-                        }
-                        try {
-                            LoginUser loginUser = LoginHelper.getLoginUser(token);
-                            if (loginUser.getRoles().stream().anyMatch(r -> r.getRoleId().equals(role.getRoleId()))) {
-                                StpUtil.logoutByTokenValue(token);
-                            }
-                        } catch (Exception ignored) {
-                            // 忽略异常，继续处理其他用户
-                        }
-                    });
-                } catch (Exception e) {
-                    // 忽略异常，不影响角色修改操作
-                }
-            });
+            roleService.handleRoleChange(role.getRoleId());
             return R.ok();
         }
         return R.fail("修改角色'" + role.getRoleName() + "'失败，请联系管理员");

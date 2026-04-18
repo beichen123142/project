@@ -181,4 +181,11 @@ public interface ISysRoleService {
      *
      */
     int insertDefaultRole(String userName);
+
+    /**
+     * 处理角色变更，登出关联该角色的在线用户
+     *
+     * @param roleId 角色ID
+     */
+    void handleRoleChange(Long roleId);
 }
