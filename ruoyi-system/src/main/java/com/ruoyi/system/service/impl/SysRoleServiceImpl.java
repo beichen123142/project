@@ -13,6 +13,8 @@ import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.helper.LoginHelper;
+import com.ruoyi.common.service.PermissionService;
+import com.ruoyi.common.utils.QueryWrapperUtils;
 import com.ruoyi.common.utils.StreamUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.system.domain.SysRoleDept;
@@ -61,15 +63,12 @@ public class SysRoleServiceImpl implements ISysRoleService {
     }
 
     private Wrapper<SysRole> buildQueryWrapper(SysRole role) {
-        Map<String, Object> params = role.getParams();
-        QueryWrapper<SysRole> wrapper = Wrappers.query();
+        QueryWrapper<SysRole> wrapper = QueryWrapperUtils.buildBaseQueryWrapper(role, "r");
         wrapper.eq("r.del_flag", UserConstants.ROLE_NORMAL)
             .eq(ObjectUtil.isNotNull(role.getRoleId()), "r.role_id", role.getRoleId())
             .like(StringUtils.isNotBlank(role.getRoleName()), "r.role_name", role.getRoleName())
             .eq(StringUtils.isNotBlank(role.getStatus()), "r.status", role.getStatus())
             .like(StringUtils.isNotBlank(role.getRoleKey()), "r.role_key", role.getRoleKey())
-            .between(params.get("beginTime") != null && params.get("endTime") != null,
-                "r.create_time", params.get("beginTime"), params.get("endTime"))
             .orderByAsc("r.role_sort");
         return wrapper;
     }
@@ -180,9 +179,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
      */
     @Override
     public void checkRoleAllowed(SysRole role) {
-        if (ObjectUtil.isNotNull(role.getRoleId()) && role.isAdmin()) {
-            throw new ServiceException("不允许操作超级管理员角色");
-        }
+        PermissionService.checkRoleAllowed(role);
     }
 
     /**
@@ -192,14 +189,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
      */
     @Override
     public void checkRoleDataScope(Long roleId) {
-        if (!LoginHelper.isAdmin()) {
-            SysRole role = new SysRole();
-            role.setRoleId(roleId);
-            List<SysRole> roles = this.selectRoleList(role);
-            if (CollUtil.isEmpty(roles)) {
-                throw new ServiceException("没有权限访问角色数据！");
-            }
-        }
+        PermissionService.checkRoleDataScope(roleId, this);
     }
 
     /**
