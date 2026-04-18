@@ -1,5 +1,6 @@
 package com.ruoyi.common.service;
 
+import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
@@ -76,6 +77,29 @@ public abstract class PermissionService {
                 }
             } catch (Exception e) {
                 throw new ServiceException("没有权限访问角色数据！");
+            }
+        }
+    }
+
+    /**
+     * 校验部门是否有数据权限
+     *
+     * @param deptId 部门id
+     * @param deptService 部门服务
+     */
+    public static <T> void checkDeptDataScope(Long deptId, T deptService) {
+        if (!LoginHelper.isAdmin()) {
+            try {
+                // 反射调用selectDeptList方法
+                SysDept dept = new SysDept();
+                dept.setDeptId(deptId);
+                java.lang.reflect.Method method = deptService.getClass().getMethod("selectDeptList", SysDept.class);
+                java.util.List<?> depts = (java.util.List<?>) method.invoke(deptService, dept);
+                if (depts == null || depts.isEmpty()) {
+                    throw new ServiceException("没有权限访问部门数据！");
+                }
+            } catch (Exception e) {
+                throw new ServiceException("没有权限访问部门数据！");
             }
         }
     }
