@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-export function listContact(query) {
+export function contactList(query) {
   return request({
     url: '/contact/querycontact',
     method: 'get',
@@ -16,7 +16,7 @@ export function addContact(data) {
   })
 }
 
-export function getContact(id) {
+export function selectContactId(id) {
   return request({
     url: '/contact/selectcontactid/' + id,
     method: 'get'

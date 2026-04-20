@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-export function listBusiness(query) {
+export function businessList(query) {
   return request({
     url: '/business/businesslist',
     method: 'get',
@@ -8,14 +8,14 @@ export function listBusiness(query) {
   })
 }
 
-export function listBusinessOss() {
+export function businessOssList() {
   return request({
     url: '/business/businessoss',
     method: 'get'
   })
 }
 
-export function getBusiness(id) {
+export function selectBusinessId(id) {
   return request({
     url: '/business/selectbusinessid/' + id,
     method: 'get'
@@ -50,7 +50,7 @@ export function updateBusiness(data) {
   })
 }
 
-export function delBusiness(ids) {
+export function delbusiness(ids) {
   return request({
     url: '/business/' + ids,
     method: 'delete'
